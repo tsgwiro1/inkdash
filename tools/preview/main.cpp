@@ -6,6 +6,7 @@
  *   mit INK_GREY    GFXcanvas8, 4 Graustufen
  *
  *   preview <winter.pgm> <summer.pgm>
+ *   preview --json <nachricht.json> <bild.pgm>   Nachricht von HA zeichnen
  */
 
 #include <stdio.h>
@@ -13,6 +14,9 @@
 #include "dashboard.h"
 #include "demo.h"
 #include "text.h"
+#ifdef INK_MESSAGE
+#include "message.h"
+#endif
 
 #ifdef INK_GREY
 using Canvas = GFXcanvas8;
@@ -44,6 +48,28 @@ static bool writePgm(Canvas &c, const char *path) {
 int main(int argc, char **argv) {
 #ifdef INK_GREY
   inkSetGrey(true);
+#endif
+#ifdef INK_MESSAGE
+  if (argc == 4 && strcmp(argv[1], "--json") == 0) {
+    FILE *f = fopen(argv[2], "rb");
+    if (!f) return 1;
+    static char buf[4096];
+    size_t len = fread(buf, 1, sizeof(buf) - 1, f);
+    fclose(f);
+    DashData d;
+    MsgCfg cfg;
+    uint32_t ts;
+    if (!messageParse(buf, len, d, cfg, ts)) {
+      fprintf(stderr, "Nachricht nicht lesbar\n");
+      return 2;
+    }
+    fprintf(stderr, "ts=%u sl=%d full=%d stale=%d grey=%d offen=%u auto=%d\n", ts, cfg.sleepS,
+            cfg.fullDay, cfg.staleS, cfg.grey, d.openCount, d.carPlugged);
+    d.deviceSoc = 82;
+    Canvas c(240, 416);
+    drawDashboard(c, d);
+    return writePgm(c, argv[3]) ? 0 : 1;
+  }
 #endif
   if (argc < 3) {
     fprintf(stderr, "Aufruf: preview <winter.pgm> <summer.pgm>\n");

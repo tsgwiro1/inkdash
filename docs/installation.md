@@ -3,8 +3,9 @@
 ## Bauen
 
 ```bash
-pio run -e displaytest4g    # 4 Graustufen (Vorgabe)
-pio run -e displaytest      # schwarz/weiss
+pio run                     # Firmware
+pio run -e displaytest4g    # Beispielbild, 4 Graustufen
+pio run -e displaytest      # Beispielbild, schwarz/weiss
 ```
 
 Die Umgebung setzt den Flash auf DIO: Das Display meldet BUSY an GPIO10, der
@@ -36,7 +37,7 @@ Der Adapter muss mit 3.3-V-Pegel arbeiten.
 3. Flashen:
 
    ```bash
-   pio run -e displaytest4g -t upload
+   pio run -t upload
    ```
 
 4. Schalter **SW3** zurück auf **RUN** und RESET drücken.
@@ -45,6 +46,38 @@ Der Adapter muss mit 3.3-V-Pegel arbeiten.
 5-V-Wandlers auf der Platine (EN5V, für einen Feinstaubsensor gedacht). Die
 Firmware hält TX deshalb tief und gibt nichts seriell aus. In Stellung PROG
 ist der Wandler aus, TX geht auf J3.
+
+## Einrichten
+
+Ohne Einstellungen öffnet das Gerät das Einrichtungsportal, das Display
+zeigt «Einrichtung» und den Namen des Zugangspunkts (`inkdash-xxxxxx`).
+
+1. Mit dem Handy in dieses WLAN, die Seite öffnet sich selbst oder unter
+   `192.168.4.1`.
+2. WLAN wählen, MQTT-Broker, Port, Benutzer und Passwort eintragen.
+3. **Gerätename** wie im Blueprint (`inkdash/<Gerätename>/screen`).
+4. Optional die Akkuspannung laut Multimeter: Das Gerät kalibriert damit
+   seine Messung.
+5. Speichern. Das Gerät startet neu und holt die erste Nachricht.
+
+Später öffnet das Portal so: ausschalten (Akku kurz heraus) und wieder ein,
+dann innerhalb von drei Sekunden RESET drücken.
+
+Kommt keine Nachricht, zeigt das Display «Warte auf Daten» mit dem Topic,
+auf dem es wartet. Dann die Automation in Home Assistant prüfen
+([datenformat.md](datenformat.md)).
+
+## Mitlesen
+
+```bash
+PLATFORMIO_BUILD_FLAGS=-DINK_DEBUG pio run -t upload
+pio device monitor
+```
+
+Nur mit SW3 auf **PROG**: In Stellung RUN schaltet TX den 5-V-Wandler. Die
+Ausgabe zeigt je Wachphase WLAN-Zeit, Grösse der Nachricht, neu gezeichnete
+Bereiche und Schlafdauer. Für den Betrieb ohne `INK_DEBUG` flashen und SW3
+auf RUN.
 
 ## Displaytest
 

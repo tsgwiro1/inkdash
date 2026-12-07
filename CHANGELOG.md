@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Firmware (`pio run`): holt bei jedem Aufwachen die retained Nachricht von
+  Home Assistant, zeichnet nur geänderte Bereiche, übernimmt Takt und
+  Anzeige aus `cfg` innerhalb fester Grenzen und schläft. Ohne Nachricht
+  bleibt das Bild stehen, die Kopfzeile zeigt nach der Schwelle den Stand.
+  Einrichtungsportal, Akkumessung, WLAN mit gemerktem Kanal und Anmeldung in
+  Home Assistant (Akku, Spannung, WLAN-Signal, Intervall, Alter der Daten)
+  übernommen aus FilaHygro. Serielle Ausgabe nur mit `-D INK_DEBUG`.
+
 - Displaytest: zeichnet das Dashboard mit Beispielwerten in vier Schritten,
   RESET geht weiter. Prüft Belegung, Display, Schriften, Layout und das
   Neuzeichnen je Bereich, bevor Home Assistant angebunden ist.

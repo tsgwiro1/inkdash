@@ -168,7 +168,7 @@ def main():
         "#pragma once",
         "",
         "#define INK_FONT_LIST(X) \\",
-    ] + [f"  X({n}) \\" for n, *_ in FONTS] + [""]))
+    ] + [f"  X({n}){' \\' if i < len(FONTS) - 1 else ''}" for i, (n, *_) in enumerate(FONTS)] + [""]))
     OUT_AA.write_text("\n".join(aa))
     for name, s1, s2 in sizes:
         print(f"{name:12s} 1 Bit {s1:6d} Byte   2 Bit {s2:6d} Byte")

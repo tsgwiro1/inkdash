@@ -8,8 +8,9 @@
 > gerade gilt – Wetter, Energie, Räume, offene Fenster – und dabei monatelang
 > aus einer Li-Ion-Zelle läuft.
 
-> 🚧 **Im Aufbau.** Es gibt einen Displaytest, der das Dashboard mit
-> Beispielwerten zeichnet. Die Anbindung an Home Assistant folgt.
+> 🚧 **Im Aufbau.** Die Firmware holt die Nachricht von Home Assistant,
+> zeichnet nur geänderte Bereiche und schläft dazwischen. Strommessung und
+> erste Version stehen noch aus.
 
 ![Vorschau mit Beispielwerten](docs/vorschau.png)
 
@@ -75,7 +76,7 @@ USB-Seriell-Adapter mit 3.3-V-Pegel.
 ```bash
 git clone https://github.com/tsgwiro1/inkdash.git
 cd inkdash
-pio run -e displaytest4g -t upload   # Displaytest flashen
+pio run -t upload                    # Firmware flashen
 ```
 
 Wie der Adapter angeschlossen wird und wie das Gerät in den Flash-Modus

@@ -8,4 +8,4 @@
   X(InterBold12) \
   X(InterBold18) \
   X(InterBold22) \
-  X(InterBold44) \
+  X(InterBold44)

@@ -69,6 +69,9 @@ Nachricht im RAM hält.
 | `cfg.stale` | Sekunden ohne neue Nachricht (`ts` unverändert), nach denen die Daten als veraltet gelten |
 | `cfg.grey` | Graustufen ein; aus heisst schwarz/weiss mit kräftigerer Schrift |
 
+Eine Nachricht, die versehentlich als JSON-String verpackt ankommt
+(`"{\"v\":1,…}"`), packt das Gerät einmal aus.
+
 **Fehlende Werte** stehen als `null`. Das Display zeigt dann «–».
 
 **Einstellungen in `cfg`** prüft das Gerät gegen feste Grenzen, bevor es sie

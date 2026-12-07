@@ -400,6 +400,8 @@ actions:
   - action: mqtt.publish
     data:
       topic: "inkdash/{{ device_name }}/screen"
-      payload: "{{ payload | to_json(ensure_ascii=false) }}"
+      # payload ist schon JSON-Text; nochmals to_json gäbe einen String in
+      # Anführungszeichen
+      payload: "{{ payload }}"
       retain: true
       qos: 1
