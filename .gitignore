@@ -1,0 +1,16 @@
+# Werte der eigenen Geräte: Standort, Entitäten, Messwerte. Die allgemeine
+# Fassung steht in docs/.
+ANLAGE.md
+
+# Arbeitsplan.
+PLAN.md
+
+# PlatformIO
+.pio/
+.vscode/
+
+# Arbeitsdateien
+.DS_Store
+
+# Python-Umgebung der Werkzeuge
+tools/.venv/

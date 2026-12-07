@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<rect width="64" height="64" fill="#fff"/>
+<circle cx="17.44" cy="26.80" r="10.40" fill="#fff" stroke="#fff" stroke-width="8"/>
+<circle cx="33.04" cy="20.56" r="13.52" fill="#fff" stroke="#fff" stroke-width="8"/>
+<circle cx="48.64" cy="27.84" r="9.36" fill="#fff" stroke="#fff" stroke-width="8"/>
+<rect x="17.44" y="22.64" width="31.20" height="14.56" fill="#fff" stroke="#fff" stroke-width="8"/>
+<circle cx="17.44" cy="26.80" r="10.40" fill="#000"/>
+<circle cx="33.04" cy="20.56" r="13.52" fill="#000"/>
+<circle cx="48.64" cy="27.84" r="9.36" fill="#000"/>
+<rect x="17.44" y="22.64" width="31.20" height="14.56" fill="#000"/>
+<line x1="15.00" y1="44.00" x2="15.00" y2="56.00" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
+<line x1="20.20" y1="47.00" x2="9.80" y2="53.00" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
+<line x1="20.20" y1="53.00" x2="9.80" y2="47.00" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
+<line x1="32.00" y1="47.00" x2="32.00" y2="59.00" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
+<line x1="37.20" y1="50.00" x2="26.80" y2="56.00" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
+<line x1="37.20" y1="56.00" x2="26.80" y2="50.00" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
+<line x1="49.00" y1="44.00" x2="49.00" y2="56.00" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
+<line x1="54.20" y1="47.00" x2="43.80" y2="53.00" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
+<line x1="54.20" y1="53.00" x2="43.80" y2="47.00" stroke="#000" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

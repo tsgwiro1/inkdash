@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<rect width="64" height="64" fill="#fff"/>
+<circle cx="27.02" cy="24.40" r="8.20" fill="#fff" stroke="#fff" stroke-width="8"/>
+<circle cx="39.32" cy="19.48" r="10.66" fill="#fff" stroke="#fff" stroke-width="8"/>
+<circle cx="51.62" cy="25.22" r="7.38" fill="#fff" stroke="#fff" stroke-width="8"/>
+<rect x="27.02" y="21.12" width="24.60" height="11.48" fill="#fff" stroke="#fff" stroke-width="8"/>
+<circle cx="27.02" cy="24.40" r="8.20" fill="#000"/>
+<circle cx="39.32" cy="19.48" r="10.66" fill="#000"/>
+<circle cx="51.62" cy="25.22" r="7.38" fill="#000"/>
+<rect x="27.02" y="21.12" width="24.60" height="11.48" fill="#000"/>
+<circle cx="15.00" cy="46.00" r="10.00" fill="#fff" stroke="#fff" stroke-width="8"/>
+<circle cx="30.00" cy="40.00" r="13.00" fill="#fff" stroke="#fff" stroke-width="8"/>
+<circle cx="45.00" cy="47.00" r="9.00" fill="#fff" stroke="#fff" stroke-width="8"/>
+<rect x="15.00" y="42.00" width="30.00" height="14.00" fill="#fff" stroke="#fff" stroke-width="8"/>
+<circle cx="15.00" cy="46.00" r="10.00" fill="#000"/>
+<circle cx="30.00" cy="40.00" r="13.00" fill="#000"/>
+<circle cx="45.00" cy="47.00" r="9.00" fill="#000"/>
+<rect x="15.00" y="42.00" width="30.00" height="14.00" fill="#000"/>
+</svg>
