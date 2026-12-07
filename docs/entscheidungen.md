@@ -9,6 +9,7 @@ Warum inkdash so gebaut ist. Die Schritte zum Bauen und Flashen stehen in
 
 - [Energie nur fürs Holen und Zeichnen](#energie-nur-fürs-holen-und-zeichnen)
 - [Home Assistant schickt fertige Werte](#home-assistant-schickt-fertige-werte)
+- [Takt und Anzeige aus Home Assistant](#takt-und-anzeige-aus-home-assistant)
 - [Eine Seite statt zwei](#eine-seite-statt-zwei)
 - [Eigene Wettersymbole](#eigene-wettersymbole)
 - [Graustufen, neu gezeichnet je Bereich](#graustufen-neu-gezeichnet-je-bereich)
@@ -42,6 +43,28 @@ sofort nach dem Abonnieren, das Gerät muss nicht warten, bis HA etwas
 schickt. Home Assistant entscheidet, welche Entität in welches Feld kommt;
 die Firmware kennt nur die Felder. Ein anderer Wert heisst: Automation
 ändern, nicht neu flashen.
+
+## Takt und Anzeige aus Home Assistant
+
+Bei FilaHygro kommen Einstellungen nur aus dem Einrichtungsportal: Sie aus
+Home Assistant zu holen, hiesse in jeder Wachphase zusätzlich abonnieren und
+warten. Bei inkdash liest das Gerät die Nachricht von Home Assistant ohnehin
+bei jedem Aufwachen. Ein paar Einstellungen mehr darin kosten nichts.
+
+Deshalb kommen Takt und Anzeige mit der Nachricht (`cfg`): wie lange das
+Gerät schlafen soll, wann es das Bild ganz neu zeichnet, ab wann Daten
+veraltet sind und ob es mit Graustufen zeichnet. Das Gerät hat keine Uhr;
+Home Assistant rechnet Tag und Nacht aus und schickt nur die Sekunden bis
+zum nächsten Aufwachen. Die Zeiten stehen im Blueprint und lassen sich ohne
+neue Firmware ändern.
+
+Das Gerät übernimmt die Werte nur innerhalb fester Grenzen und hat eigene
+Vorgaben für den Fall, dass keine Nachricht kommt. Ein Tippfehler in Home
+Assistant kann es so nicht für Tage schlafen legen.
+
+Im Portal bleibt, was das Gerät braucht, bevor es überhaupt eine Nachricht
+empfangen kann: WLAN, MQTT-Zugang, Gerätename und die Kalibrierung der
+Akkuspannung.
 
 ## Eine Seite statt zwei
 

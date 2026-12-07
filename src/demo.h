@@ -68,6 +68,7 @@ inline void demoSummer(DashData &d) {
   memset(&d, 0, sizeof(d));
   strcpy(d.date, "Sa 14. Jun");
   strcpy(d.stamp, "12:05");
+  d.stale = true;  // zeigt, wie veraltete Daten aussehen
   d.deviceSoc = 64;
   d.icon = WX_PARTLYCLOUDY;
   d.tOut = 24.3f;

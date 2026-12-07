@@ -1,0 +1,405 @@
+blueprint:
+  name: inkdash – Dashboard senden
+  description: >-
+    Baut die Nachricht für ein inkdash-ePaper (Wetter, Energie, Räume, Auto,
+    offene Fenster und Türen) und schickt sie per MQTT retained an
+    inkdash/<Gerätename>/screen. Format: docs/datenformat.md im Repository.
+  domain: automation
+  author: tsgwiro1
+  source_url: https://github.com/tsgwiro1/inkdash/blob/main/homeassistant/blueprints/inkdash_publish.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    device:
+      name: Gerät
+      icon: mdi:tablet
+      input:
+        device_name:
+          name: Gerätename
+          description: Teil des Topics inkdash/<Gerätename>/screen, wie im Portal des Geräts.
+          default: inkdash
+          selector:
+            text: {}
+        interval:
+          name: Intervall
+          description: Wie oft die Nachricht gebaut wird, als Minutenmuster.
+          default: "/5"
+          selector:
+            select:
+              options: ["/1", "/5", "/10", "/15"]
+    schedule:
+      name: Takt und Anzeige
+      icon: mdi:clock-outline
+      description: >-
+        Gehen als «cfg» an das Gerät. Es prüft sie gegen feste Grenzen und
+        nimmt eigene Vorgaben, wenn keine Nachricht da ist.
+      input:
+        day_interval:
+          name: Abholen tagsüber
+          default: 5
+          selector:
+            number: {min: 1, max: 60, step: 1, unit_of_measurement: min, mode: box}
+        night_interval:
+          name: Abholen nachts
+          default: 60
+          selector:
+            number: {min: 5, max: 180, step: 5, unit_of_measurement: min, mode: box}
+        night_start:
+          name: Nacht beginnt
+          default: "22:00:00"
+          selector:
+            time: {}
+        night_end:
+          name: Nacht endet
+          description: Das Gerät wacht zu dieser Zeit auf, auch wenn das Nachtintervall länger wäre.
+          default: "06:00:00"
+          selector:
+            time: {}
+        full_refresh_time:
+          name: Bild ganz neu zeichnen um
+          description: Einmal am Tag, gegen Geisterbilder. Wirkt beim ersten Aufwachen danach.
+          default: "03:00:00"
+          selector:
+            time: {}
+        stale_minutes:
+          name: Daten veraltet nach
+          description: Ohne neue Nachricht so lange, dann zeigt das Display den Stand der Daten.
+          default: 30
+          selector:
+            number: {min: 10, max: 600, step: 5, unit_of_measurement: min, mode: box}
+        grey:
+          name: Graustufen
+          description: Aus = schwarz/weiss mit kräftigerer Schrift, ohne Flackern.
+          default: true
+          selector:
+            boolean: {}
+    weather_section:
+      name: Wetter
+      icon: mdi:weather-partly-cloudy
+      input:
+        weather:
+          name: Wetter-Entität
+          description: Liefert Zustand und Prognose (täglich und stündlich).
+          selector:
+            entity:
+              domain: weather
+        outdoor_temp:
+          name: Aussentemperatur (optional)
+          description: Eigener Sensor; leer lassen für die Temperatur der Wetter-Entität.
+          default: ""
+          selector:
+            entity:
+              domain: sensor
+              device_class: temperature
+    energy:
+      name: Energie
+      icon: mdi:solar-power
+      input:
+        pv_power:
+          name: PV-Leistung (W)
+          selector:
+            entity:
+              domain: sensor
+              device_class: power
+        grid_power:
+          name: Netz (W)
+          selector:
+            entity:
+              domain: sensor
+              device_class: power
+        grid_invert:
+          name: Vorzeichen Netz umkehren
+          description: Ein, wenn der Sensor Bezug negativ meldet. Das Display erwartet Bezug positiv.
+          default: false
+          selector:
+            boolean: {}
+        house_battery:
+          name: Hausakku (%)
+          selector:
+            entity:
+              domain: sensor
+              device_class: battery
+        heatpump_power:
+          name: Wärmepumpe elektrisch (W)
+          selector:
+            entity:
+              domain: sensor
+              device_class: power
+        heatpump_cop:
+          name: Wärmepumpe COP (optional)
+          default: ""
+          selector:
+            entity:
+              domain: sensor
+        tank_temp:
+          name: Speichertemperatur (optional)
+          default: ""
+          selector:
+            entity:
+              domain: sensor
+    rooms:
+      name: Räume
+      icon: mdi:home-thermometer
+      input:
+        room1_name:
+          name: Raum 1, Name
+          default: Wohnen
+          selector:
+            text: {}
+        room1_temp:
+          name: Raum 1, Temperatur
+          selector:
+            entity:
+              domain: sensor
+              device_class: temperature
+        room2_name:
+          name: Raum 2, Name
+          default: Schlafen
+          selector:
+            text: {}
+        room2_temp:
+          name: Raum 2, Temperatur
+          selector:
+            entity:
+              domain: sensor
+              device_class: temperature
+        room3_name:
+          name: Raum 3, Name
+          default: Keller
+          selector:
+            text: {}
+        room3_temp:
+          name: Raum 3, Temperatur
+          selector:
+            entity:
+              domain: sensor
+              device_class: temperature
+    openings_section:
+      name: Fenster und Türen
+      icon: mdi:window-open-variant
+      input:
+        openings:
+          name: Fenster und Türen
+          description: >-
+            Zuordnung Entität → Anzeigename, eine Zeile je Sensor, z.B.
+            «binary_sensor.fenster_kueche: Küche». Gezeigt wird, was «on» ist.
+          default: {}
+          selector:
+            object: {}
+    car_section:
+      name: Auto (optional)
+      icon: mdi:car-electric
+      collapsed: true
+      input:
+        car_name:
+          name: Name
+          default: Auto
+          selector:
+            text: {}
+        car_plugged:
+          name: Eingesteckt
+          description: Leer lassen, wenn kein Auto gezeigt werden soll.
+          default: ""
+          selector:
+            entity:
+              domain: binary_sensor
+        car_soc:
+          name: Ladestand (%)
+          default: ""
+          selector:
+            entity:
+              domain: sensor
+        car_range:
+          name: Reichweite (km)
+          default: ""
+          selector:
+            entity:
+              domain: sensor
+        car_target:
+          name: Ziel-Ladestand (%)
+          default: ""
+          selector:
+            entity:
+              domain: sensor
+        car_charging:
+          name: Lädt
+          default: ""
+          selector:
+            entity:
+              domain: binary_sensor
+        car_charge_power:
+          name: Ladeleistung (W)
+          default: ""
+          selector:
+            entity:
+              domain: sensor
+        car_plan_enabled:
+          name: Ladeplan aktiv
+          default: ""
+          selector:
+            entity:
+              domain: binary_sensor
+        car_plan_time:
+          name: Ladeplan Zeit (Text, z.B. 06:00)
+          default: ""
+          selector:
+            entity:
+              domain: sensor
+        car_plan_soc:
+          name: Ladeplan Ziel (%)
+          default: ""
+          selector:
+            entity:
+              domain: sensor
+
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: time_pattern
+    minutes: !input interval
+  - trigger: homeassistant
+    event: start
+
+variables:
+  device_name: !input device_name
+  day_interval: !input day_interval
+  night_interval: !input night_interval
+  night_start: !input night_start
+  night_end: !input night_end
+  full_refresh_time: !input full_refresh_time
+  stale_minutes: !input stale_minutes
+  grey: !input grey
+  weather_entity: !input weather
+  outdoor_temp: !input outdoor_temp
+  pv_power: !input pv_power
+  grid_power: !input grid_power
+  grid_invert: !input grid_invert
+  house_battery: !input house_battery
+  heatpump_power: !input heatpump_power
+  heatpump_cop: !input heatpump_cop
+  tank_temp: !input tank_temp
+  rooms:
+    - [!input room1_name, !input room1_temp]
+    - [!input room2_name, !input room2_temp]
+    - [!input room3_name, !input room3_temp]
+  openings: !input openings
+  car_name: !input car_name
+  car_plugged: !input car_plugged
+  car_soc: !input car_soc
+  car_range: !input car_range
+  car_target: !input car_target
+  car_charging: !input car_charging
+  car_charge_power: !input car_charge_power
+  car_plan_enabled: !input car_plan_enabled
+  car_plan_time: !input car_plan_time
+  car_plan_soc: !input car_plan_soc
+
+actions:
+  - action: weather.get_forecasts
+    target:
+      entity_id: "{{ weather_entity }}"
+    data:
+      type: daily
+    response_variable: daily
+  - action: weather.get_forecasts
+    target:
+      entity_id: "{{ weather_entity }}"
+    data:
+      type: hourly
+    response_variable: hourly
+  - variables:
+      payload: >-
+        {%- macro num(e, digits=1) -%}
+          {%- set v = states(e) | float(none) if e else none -%}
+          {{- none if v is none else (v | round(digits)) -}}
+        {%- endmacro -%}
+        {%- macro watt(e, invert=false) -%}
+          {%- set v = states(e) | float(none) if e else none -%}
+          {%- if v is none -%}{{ none }}
+          {%- else -%}
+            {%- set v = -v if invert else v -%}
+            {{- (v / 10) | round(0) * 10 if v | abs < 1000 else (v / 100) | round(0) * 100 -}}
+          {%- endif -%}
+        {%- endmacro -%}
+        {%- set wd = ['Mo','Di','Mi','Do','Fr','Sa','So'] -%}
+        {%- set mon = ['Jan','Feb','März','Apr','Mai','Juni','Juli','Aug','Sep','Okt','Nov','Dez'] -%}
+        {%- set text = {'clear-night': 'klar', 'cloudy': 'bedeckt', 'exceptional': 'Unwetter',
+             'fog': 'Nebel', 'hail': 'Hagel', 'lightning': 'Gewitter', 'lightning-rainy': 'Gewitter, Regen',
+             'partlycloudy': 'teils bewölkt', 'pouring': 'starker Regen', 'rainy': 'Regen',
+             'snowy': 'Schnee', 'snowy-rainy': 'Schneeregen', 'sunny': 'sonnig', 'windy': 'windig',
+             'windy-variant': 'windig, bewölkt'} -%}
+        {%- set cond = states(weather_entity) -%}
+        {%- set icon = 'partlycloudy-night' if cond == 'partlycloudy' and is_state('sun.sun', 'below_horizon') else cond -%}
+        {%- set d = daily[weather_entity].forecast -%}
+        {%- set h = hourly[weather_entity].forecast[:24] -%}
+        {%- set t_out = (num(outdoor_temp) if outdoor_temp else state_attr(weather_entity, 'temperature')) | float(none) -%}
+        {%- set ns = namespace(f=[], open=[], rooms=[], car=none) -%}
+        {%- for day in d[1:5] -%}
+          {%- set ns.f = ns.f + [[wd[as_datetime(day.datetime).weekday()], day.condition,
+                                  day.temperature | round(1), day.templow | round(1)]] -%}
+        {%- endfor -%}
+        {%- for r in rooms -%}
+          {%- set ns.rooms = ns.rooms + [[r[0], num(r[1]) | float(none)]] -%}
+        {%- endfor -%}
+        {%- for e, label in (openings or {}).items() if is_state(e, 'on') -%}
+          {%- set ns.open = ns.open + [label] -%}
+        {%- endfor -%}
+        {%- if car_plugged and is_state(car_plugged, 'on') -%}
+          {%- if car_charging and is_state(car_charging, 'on') -%}
+            {%- set p = states(car_charge_power) | float(0) if car_charge_power else 0 -%}
+            {%- set status = 'lädt ' ~ '%.1f' | format(p / 1000) ~ ' kW' -%}
+          {%- elif car_plan_enabled and is_state(car_plan_enabled, 'on') and car_plan_time -%}
+            {%- set status = 'Plan ' ~ states(car_plan_time) ~ (' → ' ~ (states(car_plan_soc) | float(0) | int) ~ ' %' if car_plan_soc else '') -%}
+          {%- else -%}
+            {%- set status = 'eingesteckt' -%}
+          {%- endif -%}
+          {%- set ns.car = {'n': car_name,
+                            's': status,
+                            'soc': num(car_soc, 0) | float(none),
+                            'tg': num(car_target, 0) | float(none),
+                            'km': num(car_range, 0) | float(none)} -%}
+        {%- endif -%}
+        {%- set n = now() -%}
+        {#- Takt: nachts länger schlafen, aber zum Ende der Nacht aufwachen -#}
+        {%- set t_ns = today_at(night_start) -%}
+        {%- set t_ne = today_at(night_end) -%}
+        {%- set night = (n >= t_ns or n < t_ne) if t_ns > t_ne else (t_ns <= n < t_ne) -%}
+        {%- if night -%}
+          {%- set wake = t_ne if t_ne > n else t_ne + timedelta(days=1) -%}
+          {%- set sl = [night_interval * 60, (wake - n).total_seconds() | int] | min -%}
+        {%- else -%}
+          {%- set sl = day_interval * 60 -%}
+        {%- endif -%}
+        {#- Tageszähler, der zur Zeit des Vollrefreshs weiterspringt -#}
+        {%- set fr_day = (n - timedelta(seconds=(today_at(full_refresh_time) - today_at('00:00')).total_seconds())).date() -%}
+        {%- set cfg = {'sl': [sl | int, 60] | max,
+                       'full': (fr_day - as_datetime('2026-01-01').date()).days,
+                       'stale': (stale_minutes * 60) | int,
+                       'grey': grey} -%}
+        {%- set msg = {
+             'v': 1,
+             'ts': as_timestamp(n) | int,
+             'date': wd[n.weekday()] ~ ' ' ~ n.day ~ '. ' ~ mon[n.month - 1],
+             'hm': n.strftime('%H:%M'),
+             'w': {'i': icon, 'c': text.get(cond, cond),
+                   't': t_out | round(1) if t_out is not none else none,
+                   'hi': d[0].temperature | round(1), 'lo': d[0].templow | round(1),
+                   'h': h | map(attribute='temperature') | map('round', 1) | list,
+                   'r': h | map(attribute='precipitation') | map('round', 1) | list},
+             'f': ns.f,
+             'e': {'pv': watt(pv_power) | float(none), 'grid': watt(grid_power, grid_invert) | float(none),
+                   'bat': num(house_battery, 0) | float(none),
+                   'wp': watt(heatpump_power) | float(none), 'cop': num(heatpump_cop) | float(none),
+                   'tank': num(tank_temp) | float(none)},
+             'rm': ns.rooms,
+             'o': ns.open,
+             'cfg': cfg} -%}
+        {%- if ns.car -%}{%- set msg = dict(msg, car=ns.car) -%}{%- endif -%}
+        {{ msg | to_json(ensure_ascii=false) }}
+  - action: mqtt.publish
+    data:
+      topic: "inkdash/{{ device_name }}/screen"
+      payload: "{{ payload | to_json(ensure_ascii=false) }}"
+      retain: true
+      qos: 1

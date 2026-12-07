@@ -1,7 +1,7 @@
 /*
  * Das Dashboard: eine Seite, 240 x 416 hochkant.
  *
- *   Kopfzeile   Datum, Stand der Daten, Akku des Geräts
+ *   Kopfzeile   Datum, Akku des Geräts, Stand nur bei veralteten Daten
  *   Wetter      Symbol, Aussentemperatur, Verlauf 24 h, Prognose 4 Tage
  *   Energie     PV, Hausakku, Wärmepumpe, Speicher, Netz
  *   Haus        drei Raumtemperaturen
@@ -38,7 +38,7 @@ struct DashData {
   char date[16];        // «Mo 7. Dez»
   char stamp[6];        // Stand der Daten «15:38»
   uint8_t deviceSoc;    // Ladestand des Geräts in %, DASH_UNKNOWN
-  bool stale;           // Daten veraltet: Stand wird hervorgehoben
+  bool stale;           // Daten veraltet: nur dann steht der Stand da
 
   uint8_t icon;         // WeatherIcon
   float tOut, tHi, tLo;

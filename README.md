@@ -98,6 +98,7 @@ Platine «Room Meter Plus» Rev 1.0 mit ESP-12F, zwei Haltern für
 | Datei | Inhalt |
 |---|---|
 | [docs/installation.md](docs/installation.md) | Bauen, Adapter anschliessen, flashen |
+| [docs/datenformat.md](docs/datenformat.md) | Die Nachricht von Home Assistant ans Display, und der Blueprint dazu |
 | [docs/entscheidungen.md](docs/entscheidungen.md) | Warum es so gebaut ist – Datenweg, eine Seite, Symbole, Schrift, Strom |
 | [docs/werkzeuge.md](docs/werkzeuge.md) | Wettersymbole, Schriften und Vorschau neu erzeugen |
 | [hardware/README.md](hardware/README.md) | Platine, Belegung, Umbau |

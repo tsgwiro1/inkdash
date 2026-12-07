@@ -106,16 +106,15 @@ void battery(Adafruit_GFX &g, int16_t x, int16_t y, uint8_t soc) {
 
 void header(Adafruit_GFX &g, const DashData &d) {
   drawText(g, &InterBold12, d.date, 4, Y_HEAD);
-  char buf[24];
-  snprintf(buf, sizeof(buf), "Stand %s", d.stamp);
-  const int16_t xr = W - 34;  // rechts, vor dem Akku
+  // Stand nur bei veralteten Daten, invertiert, damit es auffällt. Sonst
+  // bliebe die Kopfzeile nie gleich und flackerte bei jeder Nachricht.
   if (d.stale) {
-    // veraltet: invertiert, damit es auffällt
+    char buf[24];
+    snprintf(buf, sizeof(buf), "Stand %s", d.stamp);
+    const int16_t xr = W - 34;  // rechts, vor dem Akku
     int16_t w = textWidth(&Inter10, buf);
     g.fillRect(xr - w - 4, 3, w + 8, 14, BLACK);
     drawText(g, &Inter10, buf, xr, Y_HEAD - 1, RIGHT, WHITE);
-  } else {
-    drawText(g, &Inter10, buf, xr, Y_HEAD - 1, RIGHT);
   }
   battery(g, W - 28, 4, d.deviceSoc);
   g.drawFastHLine(0, Y_HEAD_LINE, W, BLACK);
