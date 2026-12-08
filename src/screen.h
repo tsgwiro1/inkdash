@@ -17,7 +17,7 @@ void screenBegin(bool coldStart);
 // Prüfsumme sich gegenüber lastHash geändert hat. mask (Bit je DashRegion)
 // beschränkt das auf einzelne Bereiche, z.B. nur die Kopfzeile, wenn keine
 // Nachricht kam. lastHash wird nachgeführt. Liefert die Zahl der neu
-// gezeichneten Bereiche.
+// gezeichneten Bereiche (alle im gemeinsamen Teilbild).
 uint8_t screenDraw(const DashData &d, bool grey, bool full, uint32_t lastHash[REG_COUNT],
                    uint8_t mask = 0xFF);
 

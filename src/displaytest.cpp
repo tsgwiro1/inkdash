@@ -93,20 +93,17 @@ void setup() {
     display.setFullWindow();
     paint(d);
   } else {
-    // je zusammenhängende Folge geänderter Bereiche ein Teilbild
-    uint8_t r = 0;
-    while (r < REG_COUNT) {
-      if (hash[r] == rtc.hash[r]) {
-        r++;
-        continue;
-      }
-      const int16_t y = dashRegionRect(r).y;
-      int16_t h = 0;
-      while (r < REG_COUNT && hash[r] != rtc.hash[r]) {
-        h += dashRegionRect(r).h;
-        r++;
-      }
-      display.setPartialWindow(0, y, display.width(), h);
+    // ein Teilbild vom ersten bis zum letzten geänderten Bereich
+    int8_t first = -1, last = -1;
+    for (uint8_t r = 0; r < REG_COUNT; r++) {
+      if (hash[r] == rtc.hash[r]) continue;
+      if (first < 0) first = r;
+      last = r;
+    }
+    if (first >= 0) {
+      const DashRect a = dashRegionRect(first);
+      const DashRect b = dashRegionRect(last);
+      display.setPartialWindow(0, a.y, display.width(), b.y + b.h - a.y);
       paint(d);
     }
   }

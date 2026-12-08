@@ -116,6 +116,12 @@ mit anderer Prüfsumme. Weil die Prüfsumme über die Pixel geht und nicht über
 die Werte, zählt nur, was man sieht: 532.1 W und 532.4 W ergeben dasselbe
 Bild und lösen nichts aus.
 
+Geänderte Bereiche werden in einem einzigen Teilbild gezeichnet, vom ersten
+bis zum letzten geänderten Bereich. Ein Refresh dauert etwa 2.5 s, gleich
+wie gross das Fenster ist; zwei getrennte Teilbilder (etwa Kopfzeile und
+Energie) hielten das Gerät rund 7 s wach statt 4.4 s, länger als das ganze
+Bild. Dafür flackern unveränderte Bereiche dazwischen mit.
+
 Gebaut wird mit Graustufen (`-D INK_GREY`, Bibliothek GxEPD2_4G). Ohne das
 Flag entsteht die Schwarz-Weiss-Fassung mit denselben Bereichen.
 

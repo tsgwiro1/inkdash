@@ -23,8 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `pio run -e displaytest4g` mit 4 Graustufen (Vorgabe), `pio run -e
   displaytest` schwarz/weiss.
 - Neuzeichnen je Bereich: Das Bild ist in sechs Bereiche geteilt; neu
-  gezeichnet werden nur die, deren Pixel sich geändert haben. Mit
-  Graustufen flackert so nur, wo sich etwas tut. Der Stand der Daten
+  gezeichnet werden nur die, deren Pixel sich geändert haben, in einem
+  Teilbild vom ersten bis zum letzten geänderten Bereich. Mit Graustufen
+  flackert so nur, wo sich etwas tut. Der Stand der Daten
   steht deshalb nur bei veralteten Daten in der Kopfzeile, hervorgehoben.
 - Dashboard auf einer Seite: Wetter mit Symbol, 24-h-Verlauf und Prognose
   für vier Tage, Energie, drei Räume, unten Auto nur eingesteckt und offene

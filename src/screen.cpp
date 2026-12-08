@@ -71,25 +71,25 @@ uint8_t screenDraw(const DashData &d, bool grey, bool full, uint32_t lastHash[RE
     }
     drawn = REG_COUNT;
   } else {
-    // je zusammenhängende Folge geänderter Bereiche ein Teilbild
-    uint8_t r = 0;
-    while (r < REG_COUNT) {
-      if (hash[r] == lastHash[r]) {
-        r++;
-        continue;
-      }
-      const int16_t y = dashRegionRect(r).y;
-      int16_t h = 0;
-      while (r < REG_COUNT && hash[r] != lastHash[r]) {
-        h += dashRegionRect(r).h;
-        r++;
-        drawn++;
-      }
+    // Ein Teilbild vom ersten bis zum letzten geänderten Bereich. Jeder
+    // Refresh dauert gleich lang (~2.5 s), egal wie gross das Fenster ist:
+    // Getrennte Teilbilder kosten mehr Wachzeit als ein gemeinsames.
+    int8_t first = -1, last = -1;
+    for (uint8_t r = 0; r < REG_COUNT; r++) {
+      if (hash[r] == lastHash[r]) continue;
+      if (first < 0) first = r;
+      last = r;
+    }
+    if (first >= 0) {
+      const DashRect a = dashRegionRect(first);
+      const DashRect b = dashRegionRect(last);
+      const int16_t h = b.y + b.h - a.y;
       if (grey) {
-        paint(grey4, d, false, y, h);
+        paint(grey4, d, false, a.y, h);
       } else {
-        paint(bw, d, false, y, h);
+        paint(bw, d, false, a.y, h);
       }
+      drawn = last - first + 1;
     }
   }
   memcpy(lastHash, hash, sizeof(hash));
