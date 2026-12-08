@@ -29,24 +29,21 @@ in der Firmware: Neue Zustände nur hinten anfügen.
 ## Schriften
 
 ```bash
-tools/.venv/bin/python tools/make_fonts.py         # nach src/fonts.h und src/fonts_aa.h
+tools/.venv/bin/python tools/make_fonts.py         # nach src/fonts_aa.h
 ```
 
-Grössen und Gewichte stehen in der Liste `FONTS`. Für Schwarz/Weiss rendert
-FreeType die Glyphen mit Hinting direkt als 1 Bit (`fonts.h`, Format von
-Adafruit GFX). Für 4 Graustufen in 256 Stufen, gerundet auf 2 Bit je Pixel
+Grössen und Gewichte stehen in der Liste `FONTS`. FreeType rendert die
+Glyphen in 256 Stufen, gerundet auf 2 Bit je Pixel für die 4 Graustufen
 (`fonts_aa.h`, eigenes Format `InkFont`, gezeichnet von `src/text.cpp`). Zeichensatz Latin-1, dazu → … – ↑ ↓ auf
 0x80–0x84; dieselbe Zuordnung steht in `src/text.cpp`.
 
 ## Vorschau
 
 ```bash
-pio run -e displaytest     # einmal, holt Adafruit GFX
-tools/preview.sh vorschau.png           # schwarz/weiss
-tools/preview.sh --grey vorschau.png    # 4 Graustufen
+pio run                    # einmal, holt Adafruit GFX und ArduinoJson
+tools/preview.sh vorschau.png
 ```
 
 Übersetzt `src/dashboard.cpp` und Adafruit GFX für den Rechner und zeichnet
-die Beispielwerte aus `src/demo.h` in einen `GFXcanvas1` (mit `--grey`
-`GFXcanvas8`). Das Bild ist
+die Beispielwerte aus `src/demo.h` in einen `GFXcanvas8`. Das Bild ist
 pixelgleich mit dem Display.

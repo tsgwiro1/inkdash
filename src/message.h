@@ -13,12 +13,11 @@
 
 constexpr uint8_t MSG_VERSION = 1;
 
-// Takt und Anzeige aus «cfg»; -1 bzw. 0xFF heisst: nicht in der Nachricht
+// Takt und Anzeige aus «cfg»; -1 heisst: nicht in der Nachricht
 struct MsgCfg {
   int32_t sleepS;
   int32_t fullDay;
   int32_t staleS;
-  int8_t grey;  // 1, 0 oder -1
 };
 
 // Liest json (UTF-8, len Byte) nach d und cfg. Der Ladestand des Geräts und

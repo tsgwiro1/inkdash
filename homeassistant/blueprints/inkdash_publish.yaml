@@ -67,12 +67,6 @@ blueprint:
           default: 30
           selector:
             number: {min: 10, max: 600, step: 5, unit_of_measurement: min, mode: box}
-        grey:
-          name: Graustufen
-          description: Aus = schwarz/weiss mit kräftigerer Schrift, ohne Flackern.
-          default: true
-          selector:
-            boolean: {}
     weather_section:
       name: Wetter
       icon: mdi:weather-partly-cloudy
@@ -269,7 +263,6 @@ variables:
   night_end: !input night_end
   full_refresh_time: !input full_refresh_time
   stale_minutes: !input stale_minutes
-  grey: !input grey
   weather_entity: !input weather
   outdoor_temp: !input outdoor_temp
   pv_power: !input pv_power
@@ -375,8 +368,7 @@ actions:
         {%- set fr_day = (n - timedelta(seconds=(today_at(full_refresh_time) - today_at('00:00')).total_seconds())).date() -%}
         {%- set cfg = {'sl': [sl | int, 60] | max,
                        'full': (fr_day - as_datetime('2026-01-01').date()).days,
-                       'stale': (stale_minutes * 60) | int,
-                       'grey': grey} -%}
+                       'stale': (stale_minutes * 60) | int} -%}
         {%- set msg = {
              'v': 1,
              'ts': as_timestamp(n) | int,

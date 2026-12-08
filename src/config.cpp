@@ -10,7 +10,7 @@ namespace {
 // Ändert sich das Layout, ändert sich die Kennung; ein altes Abbild gilt
 // dann als ungültig und das Portal öffnet.
 constexpr uint32_t MAGIC_FLASH = 0x494B0001;  // "IK" + Layout 1
-constexpr uint32_t MAGIC_RTC = 0x494B5201;    // "IKR" + Layout 1
+constexpr uint32_t MAGIC_RTC = 0x494B5202;    // "IKR" + Layout 2
 
 struct FlashImage {
   uint32_t magic;
@@ -34,7 +34,6 @@ void stateDefaults() {
   memset(&rtcState, 0, sizeof(rtcState));
   rtcState.sleepS = SLEEP_DEFAULT_S;
   rtcState.staleS = STALE_DEFAULT_S;
-  rtcState.grey = 1;
   rtcState.deviceSoc = DASH_UNKNOWN;
   rtcState.fullDay = -1;
 }

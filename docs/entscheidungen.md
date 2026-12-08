@@ -53,7 +53,7 @@ bei jedem Aufwachen. Ein paar Einstellungen mehr darin kosten nichts.
 
 Deshalb kommen Takt und Anzeige mit der Nachricht (`cfg`): wie lange das
 Gerät schlafen soll, wann es das Bild ganz neu zeichnet, ab wann Daten
-veraltet sind und ob es mit Graustufen zeichnet. Das Gerät hat keine Uhr;
+veraltet sind. Das Gerät hat keine Uhr;
 Home Assistant rechnet Tag und Nacht aus und schickt nur die Sekunden bis
 zum nächsten Aufwachen. Die Zeiten stehen im Blueprint und lassen sich ohne
 neue Firmware ändern.
@@ -106,7 +106,7 @@ Ausprobiert auf dem Gerät:
 | Graustufen, ganzes Bild bei jeder Änderung | schön, aber flackert jedes Mal ganz |
 | **Graustufen nur in geänderten Bereichen** | **gewählt**: Flackern nur dort, wo sich etwas tut |
 | geänderte Werte als Schwarz-Weiss-Teilbild auf grauem Bild | hinterlässt Geisterbilder, unbrauchbar |
-| 1 Bit mit kräftigerem Schnitt, Teilbild | ruhig, aber kantig – bleibt als Rückfallebene |
+| 1 Bit mit kräftigerem Schnitt, Teilbild | ruhig, aber kantig, und kaum sparsamer (siehe unten) |
 
 Das Bild ist dafür in sechs waagrechte Bereiche geteilt (Kopfzeile, Wetter,
 Prognose, Energie, Räume, unten). Vor dem Zeichnen bildet die Firmware je
@@ -122,8 +122,13 @@ wie gross das Fenster ist; zwei getrennte Teilbilder (etwa Kopfzeile und
 Energie) hielten das Gerät rund 7 s wach statt 4.4 s, länger als das ganze
 Bild. Dafür flackern unveränderte Bereiche dazwischen mit.
 
-Gebaut wird mit Graustufen (`-D INK_GREY`, Bibliothek GxEPD2_4G). Ohne das
-Flag entsteht die Schwarz-Weiss-Fassung mit denselben Bereichen.
+Eine Schwarz-Weiss-Fassung gab es anfangs als Rückfallebene, umschaltbar
+über die Nachricht. Gemessen auf dem Gerät war ein Teilbild in 1 Bit nur
+etwa 0.5 s schneller als in Graustufen, das ganze Bild sogar langsamer (7 s
+statt 4.4 s): Der Schwarz-Weiss-Vollrefresh flackert mehrmals. Das WLAN ist
+während des Zeichnens schon aus; die halbe Sekunde fällt beim Strom kaum ins
+Gewicht. Die Fassung ist deshalb wieder entfernt, samt ihren Schriften und
+Symbolen.
 
 ## Schrift Inter
 
@@ -131,14 +136,11 @@ Die Schriften, die Adafruit GFX mitbringt, kennen nur ASCII: keine Umlaute,
 kein Gradzeichen. Inter ist frei (SIL OFL), für Bildschirme gezeichnet und
 hat klar unterscheidbare Ziffern.
 
-Für Graustufen rendert FreeType die Glyphen in 256 Stufen, gerundet auf vier.
-Für Schwarz-Weiss mit Hinting direkt als 1 Bit, eine Stufe kräftiger
-geschnitten, damit die Striche nicht nur ein Pixel breit sind.
+FreeType rendert die Glyphen in 256 Stufen, gerundet auf die vier des
+Displays.
 
 ## Vorschau auf dem Rechner
 
 Die Zeichenroutine kennt nur die Schnittstelle von Adafruit GFX. Auf dem
-Gerät zeichnet sie ins ePaper, auf dem Rechner in einen `GFXcanvas1` bzw.
-`GFXcanvas8` für Graustufen. Das
-Bild ist pixelgleich, und ein Layout lässt sich prüfen, ohne zu flashen und
+Gerät zeichnet sie ins ePaper, auf dem Rechner in einen `GFXcanvas8`. Das Bild ist pixelgleich, und ein Layout lässt sich prüfen, ohne zu flashen und
 ohne den Akku zu belasten.

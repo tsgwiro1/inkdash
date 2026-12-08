@@ -41,7 +41,7 @@ Nachricht im RAM hält.
   "rm": [["Wohnen", 21.6], ["Dach", 19.8], ["Technik", 19.7]],
   "car": {"n": "Auto", "soc": 40, "tg": 80, "km": 182, "s": "Plan 06:00 → 80 %"},
   "o": ["Küche", "Kellertür"],
-  "cfg": {"sl": 300, "full": 340, "stale": 1800, "grey": true}
+  "cfg": {"sl": 300, "full": 340, "stale": 1800}
 }
 ```
 
@@ -67,7 +67,6 @@ Nachricht im RAM hält.
 | `cfg.sl` | Sekunden bis zum nächsten Aufwachen. Home Assistant rechnet Tag und Nacht aus und lässt das Gerät zum Ende der Nacht aufwachen. |
 | `cfg.full` | Zähler, der einmal am Tag weiterspringt. Ändert er sich, zeichnet das Display das ganze Bild neu (gegen Geisterbilder). |
 | `cfg.stale` | Sekunden ohne neue Nachricht (`ts` unverändert), nach denen die Daten als veraltet gelten |
-| `cfg.grey` | Graustufen ein; aus heisst schwarz/weiss mit kräftigerer Schrift |
 
 Eine Nachricht, die versehentlich als JSON-String verpackt ankommt
 (`"{\"v\":1,…}"`), packt das Gerät einmal aus.
@@ -77,7 +76,7 @@ Eine Nachricht, die versehentlich als JSON-String verpackt ankommt
 **Einstellungen in `cfg`** prüft das Gerät gegen feste Grenzen, bevor es sie
 übernimmt: Schlaf 60 s bis 3 h (länger kann der ESP8266 nicht schlafen),
 veraltet nach 10 min bis 10 h. Fehlt die Nachricht oder ein Wert, gelten die
-Vorgaben der Firmware: 5 min Schlaf, 30 min bis veraltet, Graustufen ein.
+Vorgaben der Firmware: 5 min Schlaf, 30 min bis veraltet. Unbekannte Schlüssel überliest es.
 
 **Gerundet wird in Home Assistant**, nicht im Gerät: Leistungen unter 1 kW
 auf 10 W, darüber auf 100 W, Temperaturen auf 0.1 °C. Das Gerät zeichnet
@@ -89,9 +88,9 @@ würde sonst bei jedem Aufwachen einen Bereich flackern lassen.
 [`homeassistant/blueprints/inkdash_publish.yaml`](../homeassistant/blueprints/inkdash_publish.yaml)
 ist ein Blueprint, der diese Nachricht baut und alle fünf Minuten retained
 schickt. Im Abschnitt «Takt und Anzeige» stehen Abholintervall tagsüber und
-nachts, Beginn und Ende der Nacht, die Zeit für den täglichen Vollrefresh, ab
-wann Daten veraltet sind und ob mit Graustufen gezeichnet wird. In Home Assistant importieren, eine Automation daraus anlegen und
-die eigenen Entitäten wählen.
+nachts, Beginn und Ende der Nacht, die Zeit für den täglichen Vollrefresh und
+ab wann Daten veraltet sind. In Home Assistant importieren, eine Automation
+daraus anlegen und die eigenen Entitäten wählen.
 
 Fenster und Türen werden als Zuordnung von Entität zu Anzeigename
 eingegeben, zum Beispiel:

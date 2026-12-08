@@ -8,20 +8,14 @@
  *   4. Sommer                       alle Bereiche neu
  *
  * Neu gezeichnet werden nur Bereiche, deren Pixel sich geändert haben
- * (dashRegionHashes, Prüfsummen im RTC-Speicher).
- *
- *   displaytest4g   4 Graustufen, je geändertem Bereich ein Grau-Durchlauf
- *   displaytest     schwarz/weiss, je geändertem Bereich ein Teilbild
+ * (dashRegionHashes, Prüfsummen im RTC-Speicher), in einem gemeinsamen
+ * Teilbild mit 4 Graustufen.
  *
  * Keine serielle Ausgabe: TX schaltet in Stellung RUN den 5-V-Wandler.
  */
 
 #include <Arduino.h>
-#ifdef INK_GREY
 #include <GxEPD2_4G_4G.h>
-#else
-#include <GxEPD2_BW.h>
-#endif
 
 #include "dashboard.h"
 #include "demo.h"
@@ -30,13 +24,8 @@
 
 namespace {
 
-#ifdef INK_GREY
 GxEPD2_4G_4G<GxEPD2_371, GxEPD2_371::HEIGHT> display(
     GxEPD2_371(PIN_EP_CS, PIN_EP_DC, PIN_EP_RST, PIN_EP_BUSY));
-#else
-GxEPD2_BW<GxEPD2_371, GxEPD2_371::HEIGHT> display(
-    GxEPD2_371(PIN_EP_CS, PIN_EP_DC, PIN_EP_RST, PIN_EP_BUSY));
-#endif
 
 constexpr uint32_t RTC_MAGIC = 0x1D0A5403;
 struct RtcState {
@@ -78,9 +67,6 @@ void setup() {
     rtc.count++;
   }
 
-#ifdef INK_GREY
-  inkSetGrey(true);
-#endif
   DashData d;
   demoStep(d, rtc.count % 4);
   uint32_t hash[REG_COUNT];

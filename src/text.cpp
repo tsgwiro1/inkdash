@@ -2,10 +2,6 @@
 
 #include "weather_icons.h"
 
-#ifndef pgm_read_pointer  // ESP8266 kennt nur pgm_read_ptr
-#define pgm_read_pointer(addr) pgm_read_ptr(addr)
-#endif
-
 #include <string.h>
 
 void utf8ToLatin1(const char *in, char *out, size_t size) {
@@ -55,16 +51,6 @@ void utf8ToLatin1(const char *in, char *out, size_t size) {
 
 namespace {
 
-bool greyMode = false;
-
-uint8_t advanceBw(const GFXfont *f, uint8_t c) {
-  uint16_t first = pgm_read_word(&f->first), last = pgm_read_word(&f->last);
-  if (c < first || c > last) return 0;
-  GFXglyph *glyphs = reinterpret_cast<GFXglyph *>(pgm_read_pointer(&f->glyph));
-  return pgm_read_byte(&glyphs[c - first].xAdvance);
-}
-
-#ifdef INK_GREY
 const InkGlyph *glyphOf(const InkFont *f, uint8_t c) {
   if (c < f->first || c > f->last) return nullptr;
   return &f->glyph[c - f->first];
@@ -101,14 +87,8 @@ void drawAa(Adafruit_GFX &g, const InkFont *f, const char *latin1, int16_t x, in
     x += pgm_read_byte(&gl->xAdvance);
   }
 }
-#endif
 
-uint8_t advanceOf(const Font *f, uint8_t c) {
-#ifdef INK_GREY
-  if (greyMode) return advanceAa(f->aa, c);
-#endif
-  return advanceBw(f->bw, c);
-}
+uint8_t advanceOf(const Font *f, uint8_t c) { return advanceAa(f->aa, c); }
 
 int16_t widthLatin1(const Font *f, const char *latin1) {
   int16_t w = 0;
@@ -119,16 +99,6 @@ int16_t widthLatin1(const Font *f, const char *latin1) {
 }
 
 }  // namespace
-
-void inkSetGrey(bool grey) {
-#ifdef INK_GREY
-  greyMode = grey;
-#else
-  (void)grey;
-#endif
-}
-
-bool inkGrey() { return greyMode; }
 
 int16_t textWidth(const Font *font, const char *utf8) {
   char buf[128];
@@ -158,36 +128,18 @@ void drawText(Adafruit_GFX &g, const Font *font, const char *utf8, int16_t x, in
   } else if (align == RIGHT) {
     x -= w;
   }
-#ifdef INK_GREY
-  if (greyMode) {
-    drawAa(g, font->aa, buf, x, y, color);
-    return;
-  }
-#endif
-  g.setFont(font->bw);
-  g.setTextWrap(false);
-  g.setTextColor(color);
-  g.setCursor(x, y);
-  g.print(buf);
+  drawAa(g, font->aa, buf, x, y, color);
 }
 
 void drawWeatherIcon(Adafruit_GFX &g, uint8_t icon, uint8_t size, int16_t x, int16_t y) {
   if (icon >= WX_COUNT) return;
   const uint8_t s = size >= 64 ? 64 : 32;
-#ifdef INK_GREY
-  if (greyMode) {
-    const uint8_t *bmp = s == 64 ? WEATHER_ICONS_64_AA[icon] : WEATHER_ICONS_32_AA[icon];
-    static const uint16_t shades[4] = {INK_WHITE, INK_LIGHTGREY, INK_DARKGREY, INK_BLACK};
-    uint32_t i = 0;
-    for (uint8_t yy = 0; yy < s; yy++) {
-      for (uint8_t xx = 0; xx < s; xx++, i++) {
-        uint8_t v = (pgm_read_byte(&bmp[i >> 2]) >> (6 - 2 * (i & 3))) & 3;
-        if (v) g.drawPixel(x + xx, y + yy, shades[v]);
-      }
-    }
-    return;
-  }
-#endif
   const uint8_t *bmp = s == 64 ? WEATHER_ICONS_64[icon] : WEATHER_ICONS_32[icon];
-  g.drawBitmap(x, y, bmp, s, s, INK_BLACK);
+  uint32_t i = 0;
+  for (uint8_t yy = 0; yy < s; yy++) {
+    for (uint8_t xx = 0; xx < s; xx++, i++) {
+      uint8_t v = (pgm_read_byte(&bmp[i >> 2]) >> (6 - 2 * (i & 3))) & 3;
+      if (v) g.drawPixel(x + xx, y + yy, shade(v, false));
+    }
+  }
 }

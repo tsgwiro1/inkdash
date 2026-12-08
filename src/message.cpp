@@ -129,6 +129,5 @@ bool messageParse(const char *json, size_t len, DashData &d, MsgCfg &cfg, uint32
   cfg.sleepS = c["sl"].is<int32_t>() ? c["sl"].as<int32_t>() : -1;
   cfg.fullDay = c["full"].is<int32_t>() ? c["full"].as<int32_t>() : -1;
   cfg.staleS = c["stale"].is<int32_t>() ? c["stale"].as<int32_t>() : -1;
-  cfg.grey = c["grey"].is<bool>() ? (c["grey"].as<bool>() ? 1 : 0) : -1;
   return true;
 }

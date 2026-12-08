@@ -85,7 +85,7 @@ kommt, steht in [docs/installation.md](docs/installation.md).
 Das Bild lässt sich auch ohne Gerät auf dem Rechner erzeugen:
 
 ```bash
-tools/preview.sh --grey vorschau.png
+tools/preview.sh vorschau.png
 ```
 
 ## 🔌 Hardware

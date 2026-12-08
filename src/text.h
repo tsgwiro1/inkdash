@@ -1,10 +1,7 @@
 /*
- * Textausgabe und Wettersymbole für beide Darstellungen:
- *
- *   1 Bit           Schriften aus fonts.h über Adafruit GFX
- *   4 Graustufen    kantengeglättete Schriften aus fonts_aa.h, Pixel einzeln
- *                   in Grau gesetzt; nur in Builds mit INK_GREY, eingeschaltet
- *                   mit inkSetGrey(true)
+ * Textausgabe und Wettersymbole in 4 Graustufen: kantengeglättete Schriften
+ * aus fonts_aa.h und Symbole aus weather_icons.h, Pixel einzeln in Grau
+ * gesetzt.
  *
  * Die Zeichenroutine des Dashboards sieht nur Font und diese Funktionen.
  */
@@ -33,13 +30,10 @@ struct InkFont {
 };
 #endif
 
-// Eine Schrift in beiden Fassungen; aa nur in Builds mit INK_GREY.
-// Definiert in fonts.cpp, damit die Daten nur einmal im Flash liegen.
+// Eine Schrift. Definiert in fonts.cpp, damit die Daten nur einmal im Flash
+// liegen.
 struct Font {
-  const GFXfont *bw;
-#ifdef INK_GREY
   const InkFont *aa;
-#endif
 };
 
 #define INK_FONT_DECL(name) extern const Font name;
@@ -53,11 +47,6 @@ constexpr uint16_t INK_LIGHTGREY = 0xC618;
 constexpr uint16_t INK_WHITE = 0xFFFF;
 
 enum Align : uint8_t { LEFT, CENTER, RIGHT };
-
-// Graustufen ein- oder ausschalten (ohne INK_GREY wirkungslos). Gilt für
-// alles, was danach gezeichnet wird.
-void inkSetGrey(bool grey);
-bool inkGrey();
 
 // UTF-8 nach Latin-1; dazu → … – ↑ ↓ auf 0x80-0x84 (siehe tools/make_fonts.py).
 // Andere Zeichen werden zu '?'.

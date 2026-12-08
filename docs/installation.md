@@ -4,8 +4,7 @@
 
 ```bash
 pio run                     # Firmware
-pio run -e displaytest4g    # Beispielbild, 4 Graustufen
-pio run -e displaytest      # Beispielbild, schwarz/weiss
+pio run -e displaytest      # Beispielbild mit Beispielwerten
 ```
 
 Die Umgebung setzt den Flash auf DIO: Das Display meldet BUSY an GPIO10, der
@@ -89,5 +88,5 @@ schläft ohne Wecker. Jeder Druck auf RESET geht einen Schritt weiter:
 3. Auto weg, alles zu – nur der untere Bereich
 4. Sommer – alle Bereiche
 
-Mit Graustufen flackert dabei jeweils nur der neu gezeichnete Bereich. Bleibt das Display leer, ist meist
+Dabei flackert jeweils nur der neu gezeichnete Bereich. Bleibt das Display leer, ist meist
 die Belegung falsch – siehe [hardware/README.md](../hardware/README.md).

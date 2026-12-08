@@ -1,9 +1,6 @@
 /*
- * Vorschau: zeichnet das Dashboard mit den Beispielwerten und schreibt je
- * ein Graubild (PGM).
- *
- *   ohne INK_GREY   GFXcanvas1, schwarz/weiss
- *   mit INK_GREY    GFXcanvas8, 4 Graustufen
+ * Vorschau: zeichnet das Dashboard mit den Beispielwerten in einen
+ * GFXcanvas8 und schreibt je ein Graubild (PGM) mit den 4 Graustufen.
  *
  *   preview <winter.pgm> <summer.pgm>
  *   preview --json <nachricht.json> <bild.pgm>   Nachricht von HA zeichnen
@@ -18,7 +15,6 @@
 #include "message.h"
 #endif
 
-#ifdef INK_GREY
 using Canvas = GFXcanvas8;
 // GFXcanvas8 speichert das untere Byte der Farbe: 0x00, 0xEF, 0x18, 0xFF
 static uint8_t grey(Canvas &c, int16_t x, int16_t y) {
@@ -29,10 +25,6 @@ static uint8_t grey(Canvas &c, int16_t x, int16_t y) {
     default: return 255;
   }
 }
-#else
-using Canvas = GFXcanvas1;
-static uint8_t grey(Canvas &c, int16_t x, int16_t y) { return c.getPixel(x, y) ? 255 : 0; }
-#endif
 
 static bool writePgm(Canvas &c, const char *path) {
   FILE *f = fopen(path, "wb");
@@ -46,9 +38,6 @@ static bool writePgm(Canvas &c, const char *path) {
 }
 
 int main(int argc, char **argv) {
-#ifdef INK_GREY
-  inkSetGrey(true);
-#endif
 #ifdef INK_MESSAGE
   if (argc == 4 && strcmp(argv[1], "--json") == 0) {
     FILE *f = fopen(argv[2], "rb");
@@ -63,8 +52,8 @@ int main(int argc, char **argv) {
       fprintf(stderr, "Nachricht nicht lesbar\n");
       return 2;
     }
-    fprintf(stderr, "ts=%u sl=%d full=%d stale=%d grey=%d offen=%u auto=%d\n", ts, cfg.sleepS,
-            cfg.fullDay, cfg.staleS, cfg.grey, d.openCount, d.carPlugged);
+    fprintf(stderr, "ts=%u sl=%d full=%d stale=%d offen=%u auto=%d\n", ts, cfg.sleepS,
+            cfg.fullDay, cfg.staleS, d.openCount, d.carPlugged);
     d.deviceSoc = 82;
     Canvas c(240, 416);
     drawDashboard(c, d);

@@ -128,10 +128,6 @@ void cycle(bool coldStart) {
     }
     if (cfg.sleepS >= 0) rtcState.sleepS = clamp(cfg.sleepS, SLEEP_MIN_S, SLEEP_MAX_S);
     if (cfg.staleS >= 0) rtcState.staleS = clamp(cfg.staleS, STALE_MIN_S, STALE_MAX_S);
-    if (cfg.grey >= 0 && cfg.grey != rtcState.grey) {
-      rtcState.grey = cfg.grey;
-      full = true;  // Wechsel der Darstellung: ganzes Bild neu
-    }
     if (cfg.fullDay >= 0 && cfg.fullDay != rtcState.fullDay) {
       rtcState.fullDay = cfg.fullDay;
       full = true;  // einmal am Tag, gegen Geisterbilder
@@ -146,7 +142,7 @@ void cycle(bool coldStart) {
     d.deviceSoc = rtcState.deviceSoc;
     d.stale = rtcState.sinceNewS >= rtcState.staleS;
     screenBegin(coldStart);
-    const uint8_t n = screenDraw(d, rtcState.grey, full, rtcState.regionHash);
+    const uint8_t n = screenDraw(d, full, rtcState.regionHash);
     LOGF("%u Bereiche neu%s\n", n, full ? " (ganzes Bild)" : "");
     (void)n;
     screenEnd();
@@ -159,7 +155,7 @@ void cycle(bool coldStart) {
     d.deviceSoc = rtcState.deviceSoc;
     d.stale = rtcState.sinceNewS >= rtcState.staleS;
     screenBegin(coldStart);
-    screenDraw(d, rtcState.grey, false, rtcState.regionHash, 1 << REG_HEADER);
+    screenDraw(d, false, rtcState.regionHash, 1 << REG_HEADER);
     screenEnd();
   } else if (rtcState.drawn != DRAWN_WAITING) {
     char topic[64];

@@ -1,9 +1,6 @@
 /*
- * Das ePaper im Betrieb: Dashboard zeichnen, nur geänderte Bereiche.
- *
- * Mit Graustufen (GxEPD2_4G_4G) bekommt jeder geänderte Bereich einen
- * Grau-Durchlauf; schwarz/weiss (GxEPD2_4G_BW über denselben Treiber) ein
- * Teilbild ohne Flackern. Gewechselt wird zur Laufzeit über cfg.grey.
+ * Das ePaper im Betrieb: Dashboard in 4 Graustufen (GxEPD2_4G_4G) zeichnen,
+ * nur geänderte Bereiche. Sie bekommen gemeinsam einen Grau-Durchlauf.
  */
 
 #pragma once
@@ -18,7 +15,7 @@ void screenBegin(bool coldStart);
 // beschränkt das auf einzelne Bereiche, z.B. nur die Kopfzeile, wenn keine
 // Nachricht kam. lastHash wird nachgeführt. Liefert die Zahl der neu
 // gezeichneten Bereiche (alle im gemeinsamen Teilbild).
-uint8_t screenDraw(const DashData &d, bool grey, bool full, uint32_t lastHash[REG_COUNT],
+uint8_t screenDraw(const DashData &d, bool full, uint32_t lastHash[REG_COUNT],
                    uint8_t mask = 0xFF);
 
 // Ganze Seite mit einer Meldung, z.B. für das Einrichtungsportal

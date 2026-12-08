@@ -45,14 +45,13 @@ struct RtcState {
   uint32_t sleepS;               // aus cfg.sl, auf die Grenzen gesetzt
   uint32_t staleS;               // aus cfg.stale
   int32_t fullDay;               // cfg.full beim letzten Vollrefresh
-  uint8_t grey;                  // cfg.grey; Wechsel heisst ganz neu zeichnen
   uint8_t drawn;                 // Display zeigt ein Dashboard (sonst Meldung)
   uint8_t resetArmed;            // Fenster nach dem Einschalten: RESET öffnet das Portal
   uint8_t failCount;             // Wachphasen in Folge ohne Nachricht
   uint8_t wifiChannel;           // Kanal und BSSID der letzten Verbindung, 0 = keine
   uint8_t wifiBssid[6];
   uint8_t deviceSoc;             // zuletzt gemessener Ladestand, DASH_UNKNOWN
-  uint8_t pad;
+  uint8_t pad[2];
   // Kopfzeile, um bei fehlender Nachricht «veraltet» zeigen zu können
   char date[16];
   char stamp[6];
