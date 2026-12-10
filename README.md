@@ -1,6 +1,6 @@
 # inkdash 🖼️🏠
 
-![Version](https://img.shields.io/badge/version-v0.0.0-blue.svg)
+![Version](https://img.shields.io/badge/version-v0.1.0-blue.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 ![Platform](https://img.shields.io/badge/platform-ESP8266-lightgrey.svg)
 

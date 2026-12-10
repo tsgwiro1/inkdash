@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-10
+
 ### Added
 
 - Firmware (`pio run`): holt bei jedem Aufwachen die retained Nachricht von
@@ -44,3 +46,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   für veraltete Daten.
 - Vorschau auf dem Rechner (`tools/preview.sh`): dieselbe Zeichenroutine
   wie auf dem Gerät, Ausgabe als PNG.
+
+[Unreleased]: https://github.com/tsgwiro1/inkdash/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/tsgwiro1/inkdash/releases/tag/v0.1.0
