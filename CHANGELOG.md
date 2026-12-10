@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Blueprint schickt die Nachricht sofort, wenn ein Fenster oder eine Türe
+  auf- oder zugeht, nicht erst zur nächsten Fünf-Minuten-Marke. Eine
+  Änderung erscheint damit nach höchstens einem Abholintervall statt nach
+  bis zu zweien. Jede einzelne Änderung löst aus, auch mehrere kurz
+  nacheinander (Modus `queued`).
+
 ## [0.1.0] - 2026-12-10
 
 ### Added

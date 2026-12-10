@@ -246,14 +246,28 @@ blueprint:
             entity:
               domain: sensor
 
-mode: single
+# queued: eine Änderung während eines Laufs geht nicht verloren
+mode: queued
+max: 3
 max_exceeded: silent
+
+trigger_variables:
+  openings_t: !input openings
 
 triggers:
   - trigger: time_pattern
     minutes: !input interval
   - trigger: homeassistant
     event: start
+  # Fenster oder Türe geht auf oder zu: gleich senden, nicht erst zur
+  # nächsten Marke. Jede Änderung kippt die Anzahl offener zwischen gerade
+  # und ungerade, also wird genau einer der beiden Auslöser wahr.
+  - trigger: template
+    value_template: >-
+      {{ (openings_t or {}) | list | select('is_state', 'on') | list | count is odd }}
+  - trigger: template
+    value_template: >-
+      {{ (openings_t or {}) | list | select('is_state', 'on') | list | count is even }}
 
 variables:
   device_name: !input device_name

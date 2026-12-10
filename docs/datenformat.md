@@ -87,7 +87,8 @@ würde sonst bei jedem Aufwachen einen Bereich flackern lassen.
 
 [`homeassistant/blueprints/inkdash_publish.yaml`](../homeassistant/blueprints/inkdash_publish.yaml)
 ist ein Blueprint, der diese Nachricht baut und alle fünf Minuten retained
-schickt. Im Abschnitt «Takt und Anzeige» stehen Abholintervall tagsüber und
+schickt, dazu sofort, wenn ein Fenster oder eine Türe auf- oder zugeht. Das
+Gerät zeigt eine solche Änderung damit beim nächsten Aufwachen. Im Abschnitt «Takt und Anzeige» stehen Abholintervall tagsüber und
 nachts, Beginn und Ende der Nacht, die Zeit für den täglichen Vollrefresh und
 ab wann Daten veraltet sind. In Home Assistant importieren, eine Automation
 daraus anlegen und die eigenen Entitäten wählen.
