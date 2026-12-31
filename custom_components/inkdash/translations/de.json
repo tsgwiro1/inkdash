@@ -36,6 +36,27 @@
           "description": "Auch senden, wenn sich nichts geändert hat"
         }
       }
+    },
+    "update_firmware": {
+      "name": "Firmware aktualisieren",
+      "description": "Lädt eine firmware.zip (aus dem Build von inkdash2) und spielt sie über Bluetooth auf, auch über ESPHome-Proxys. Dauert einige Minuten; bricht es ab, bleibt das Gerät im Bootloader bis zum nächsten Versuch.",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Das inkdash-Gerät"
+        },
+        "url": {
+          "name": "Adresse",
+          "description": "URL der firmware.zip"
+        }
+      }
+    }
+  },
+  "entity": {
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      }
     }
   }
 }

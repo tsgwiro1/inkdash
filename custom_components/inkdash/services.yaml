@@ -15,3 +15,16 @@ send:
       default: false
       selector:
         boolean:
+update_firmware:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: inkdash
+    url:
+      required: true
+      example: "https://github.com/tsgwiro1/inkdash/releases/download/v0.2.0/inkdash2-0.2.0.zip"
+      selector:
+        text:
+          type: url

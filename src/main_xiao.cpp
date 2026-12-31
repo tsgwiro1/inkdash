@@ -118,7 +118,26 @@ void onData(uint16_t, BLECharacteristic *, uint8_t *data, uint16_t len) {
   memcpy(rx + off, data + 2, n);
 }
 
+// CTRL 0x10: in den Bootloader für ein Update über Bluetooth. Anders als
+// der DFU-Dienst merkt sich das Gerät dabei kein Gegenüber: Der Bootloader
+// wirbt ungerichtet, so sieht ihn jeder Proxy, nicht nur der, der gerade
+// verbunden war.
+void enterBootloader() {
+  volatile uint8_t *peer = reinterpret_cast<volatile uint8_t *>(0x20007F80UL);
+  for (int i = 0; i < 64; i++) peer[i] = 0;  // keine Gegenüber-Daten
+  sd_power_gpregret_clr(0, 0xFF);
+  sd_power_gpregret_set(0, 0xB1);  // DFU OTA
+  NVIC_SystemReset();
+}
+
+volatile bool bootloaderRequested = false;
+
 void onCtrl(uint16_t, BLECharacteristic *, uint8_t *data, uint16_t len) {
+  if (len >= 1 && data[0] == 0x10) {
+    bootloaderRequested = true;  // nach dem Trennen, in der Hauptschleife
+    xSemaphoreGive(wake);
+    return;
+  }
   if (len < 7 || data[0] != 0x01) return;
   const uint16_t n = data[1] | (data[2] << 8);
   const uint32_t crc = data[3] | (data[4] << 8) | (data[5] << 16) | ((uint32_t)data[6] << 24);
@@ -300,6 +319,10 @@ void setup() {
 void loop() {
   // Schläft, bis eine Nachricht kommt oder die Minute um ist
   xSemaphoreTake(wake, ms2tick(TICK_MS));
+  if (bootloaderRequested) {
+    delay(300);  // die Antwort auf den Schreibbefehl geht noch hinaus
+    enterBootloader();
+  }
   if (pending) handleMessage();
 
   const uint8_t oldSoc = soc;

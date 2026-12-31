@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   installierbar über HACS): findet das Gerät über Bluetooth und schreibt
   mit dem Dienst `inkdash.send`, auch über ESPHome-Proxys. Sendet nur, wenn
   sich der Inhalt geändert hat, sonst nach der halben Zeit von `cfg.stale`.
+- Firmware-Update über Bluetooth, auch über ESPHome-Proxys: Dienst
+  `inkdash.update_firmware` (Gerät, URL einer `firmware.zip`) und eine
+  Update-Entität, die neue GitHub-Releases mit `inkdash2-<Version>.zip`
+  anbietet. Die Firmware startet dafür mit CTRL `0x10` den Bootloader so,
+  dass er für jeden Proxy sichtbar wirbt.
 - Icon der Integration (`custom_components/inkdash/brand/`, ab Home
   Assistant 2026.3), gezeichnet von `tools/make_icon.py`.
 - Blueprint: Feld «inkdash 2 (Bluetooth)». Ist ein Gerät gewählt, geht die

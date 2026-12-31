@@ -47,6 +47,13 @@ Firmware-Version.
 Das Gerät prüft Länge und CRC sofort und zeichnet nach dem Trennen. Was es
 dabei gefunden hat, steht beim nächsten Lesen in `parse`.
 
+### Befehle auf CTRL
+
+| Befehl | Bytes | Wirkung |
+|---|---|---|
+| COMMIT | `01`, Länge (uint16), CRC-32 (uint32) | Nachricht prüfen und übernehmen |
+| BOOTLOADER | `10` | in den Bootloader für ein Firmware-Update, siehe unten |
+
 ### STATUS
 
 ```json
@@ -60,6 +67,28 @@ dabei gefunden hat, steht beim nächsten Lesen in `parse`.
 | `res` | letztes COMMIT: 0 angenommen, 1 Länge falsch, 2 CRC falsch, 3 noch nichts empfangen |
 | `parse` | letzte angenommene Nachricht: 0 gezeichnet, 1 nicht lesbar (JSON kaputt oder falsche Version) |
 | `age` | Sekunden seit der letzten Nachricht mit neuem `ts` |
+
+## Firmware-Update
+
+Über die Proxys mit dem Legacy-DFU des Adafruit-Bootloaders:
+
+1. CTRL `0x10`: Das Gerät startet in den Bootloader. Anders als über den
+   DFU-Dienst merkt es sich kein Gegenüber, der Bootloader wirbt also
+   ungerichtet (Name `AdaDFU`, eigene oder um eins höhere Adresse) und jeder
+   Proxy sieht ihn.
+2. Mit dem Bootloader verbinden, Benachrichtigungen auf dem Control Point
+   (`00001531-1212-efde-1523-785feabcd123`) einschalten.
+3. START (`01 04`) und die Grössen (SoftDevice, Bootloader, Anwendung, je
+   uint32) auf das Packet-Merkmal (`…1532…`); INIT (`02 00`), das
+   Init-Paket aus `firmware.dat`, INIT fertig (`02 01`).
+4. Quittung nach je N Paketen (`08` N), RECEIVE (`03`), dann die Firmware
+   in Stücken zu 20 Byte ohne Antwort; nach je N Stücken meldet der
+   Bootloader den Stand.
+5. VALIDATE (`04`), ACTIVATE (`05`): Das Gerät startet die neue Firmware.
+
+Der Bootloader hat nur einen Speicherbereich und löscht die alte Firmware
+vor der Übertragung. Bricht sie ab, bleibt das Gerät im Bootloader, bis
+ein neuer Versuch gelingt oder die Firmware über USB kommt.
 
 ## Wann Home Assistant sendet
 

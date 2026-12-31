@@ -26,3 +26,10 @@ SERVICE_SEND = "send"
 ATTR_DEVICE_ID = "device_id"
 ATTR_PAYLOAD = "payload"
 ATTR_FORCE = "force"
+
+SERVICE_UPDATE_FIRMWARE = "update_firmware"
+ATTR_URL = "url"
+
+# Firmware-Updates aus den GitHub-Releases: Datei inkdash2-<Version>.zip
+RELEASES_URL = "https://api.github.com/repos/tsgwiro1/inkdash/releases/latest"
+RELEASE_ASSET_PREFIX = "inkdash2-"

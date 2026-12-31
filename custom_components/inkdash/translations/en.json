@@ -36,6 +36,27 @@
           "description": "Send even if nothing changed"
         }
       }
+    },
+    "update_firmware": {
+      "name": "Update firmware",
+      "description": "Downloads a firmware.zip (from the inkdash2 build) and installs it over Bluetooth, also through ESPHome proxies. Takes a few minutes; if it fails the device stays in its bootloader until the next attempt.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "The inkdash device"
+        },
+        "url": {
+          "name": "URL",
+          "description": "URL of the firmware.zip"
+        }
+      }
+    }
+  },
+  "entity": {
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      }
     }
   }
 }

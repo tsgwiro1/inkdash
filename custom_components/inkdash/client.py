@@ -52,3 +52,18 @@ async def async_write_message(device: BLEDevice, payload: bytes) -> dict:
         raise InkdashError(f"Gerät meldet: {RES_TEXT.get(res, res)}")
     _LOGGER.debug("%s: %d Byte in Stücken zu %d gesendet, %s", device.address, len(payload), chunk, status)
     return status
+
+
+async def async_read_status(device: BLEDevice) -> dict:
+    """Nur STATUS lesen, z.B. die Firmware-Version nach einem Update."""
+    client = await establish_connection(
+        BleakClientWithServiceCache, device, device.name or device.address, max_attempts=3
+    )
+    try:
+        raw = await client.read_gatt_char(UUID_STATUS)
+    finally:
+        await client.disconnect()
+    try:
+        return json.loads(bytes(raw).decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as err:
+        raise InkdashError(f"STATUS nicht lesbar: {raw!r}") from err

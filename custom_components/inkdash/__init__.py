@@ -20,21 +20,27 @@ import voluptuous as vol
 
 from homeassistant.components import bluetooth
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_ADDRESS
+from homeassistant.const import CONF_ADDRESS, Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv, device_registry as dr
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
-from .client import InkdashError, async_write_message
+from .client import InkdashError, async_read_status, async_write_message
 from .const import (
     ATTR_DEVICE_ID,
     ATTR_FORCE,
     ATTR_PAYLOAD,
+    ATTR_URL,
     DOMAIN,
     HEARTBEAT_DEFAULT_S,
     SERVICE_SEND,
+    SERVICE_UPDATE_FIRMWARE,
 )
+from .dfu import DfuError, async_dfu, read_package
+
+PLATFORMS = [Platform.UPDATE]
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -48,6 +54,13 @@ SEND_SCHEMA = vol.Schema(
     }
 )
 
+UPDATE_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_DEVICE_ID): cv.string,
+        vol.Required(ATTR_URL): cv.url,
+    }
+)
+
 
 @dataclass
 class InkdashData:
@@ -58,6 +71,16 @@ class InkdashData:
     last_key: str | None = None
     last_sent: float = 0.0
     last_status: dict = field(default_factory=dict)
+    dfu_progress: int | None = None
+    listeners: list = field(default_factory=list)
+
+    @property
+    def firmware(self) -> str | None:
+        return self.last_status.get("fw")
+
+    def changed(self) -> None:
+        for cb in list(self.listeners):
+            cb()
 
 
 type InkdashConfigEntry = ConfigEntry[InkdashData]
@@ -112,7 +135,60 @@ async def _async_send(hass: HomeAssistant, call: ServiceCall) -> None:
             raise HomeAssistantError(f"{entry.title}: Senden fehlgeschlagen: {err}") from err
     data.last_key = key
     data.last_sent = time.monotonic()
+    data.changed()
     _LOGGER.debug("%s: gesendet, %s", entry.title, data.last_status)
+
+
+async def async_install_firmware(hass: HomeAssistant, entry: InkdashConfigEntry, url: str) -> None:
+    """firmware.zip laden und über Bluetooth aufspielen (docs/ble.md)."""
+    data: InkdashData = entry.runtime_data
+    session = async_get_clientsession(hass)
+    try:
+        async with session.get(url, timeout=60) as resp:
+            resp.raise_for_status()
+            blob = await resp.read()
+    except Exception as err:  # noqa: BLE001
+        raise HomeAssistantError(f"Firmware nicht geladen: {err}") from err
+    try:
+        package = read_package(blob)
+    except DfuError as err:
+        raise HomeAssistantError(str(err)) from err
+
+    def progress(pct: int) -> None:
+        data.dfu_progress = pct
+        data.changed()
+
+    async with data.lock:
+        data.dfu_progress = 0
+        data.changed()
+        try:
+            await async_dfu(hass, data.address, package, progress)
+        except DfuError as err:
+            raise HomeAssistantError(f"{entry.title}: {err}") from err
+        finally:
+            data.dfu_progress = None
+            data.changed()
+
+        # Neue Firmware abwarten und ihre Version lesen
+        for _ in range(12):
+            await asyncio.sleep(5)
+            device = bluetooth.async_ble_device_from_address(hass, data.address, connectable=True)
+            if device is None:
+                continue
+            try:
+                data.last_status = await async_read_status(device)
+                break
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.debug("%s: STATUS nach dem Update noch nicht lesbar: %s", entry.title, err)
+        # Das Display braucht die Nachricht neu: es hat nach dem Start nichts
+        data.last_key = None
+        data.changed()
+    _LOGGER.info("%s: Firmware %s läuft", entry.title, data.firmware)
+
+
+async def _async_update_firmware(hass: HomeAssistant, call: ServiceCall) -> None:
+    entry = _entry_for_device(hass, call.data[ATTR_DEVICE_ID])
+    await async_install_firmware(hass, entry, call.data[ATTR_URL])
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -121,7 +197,11 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async def handle_send(call: ServiceCall) -> None:
         await _async_send(hass, call)
 
+    async def handle_update(call: ServiceCall) -> None:
+        await _async_update_firmware(hass, call)
+
     hass.services.async_register(DOMAIN, SERVICE_SEND, handle_send, schema=SEND_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_UPDATE_FIRMWARE, handle_update, schema=UPDATE_SCHEMA)
     return True
 
 
@@ -137,9 +217,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: InkdashConfigEntry) -> b
         manufacturer="inkdash",
         model="inkdash 2",
     )
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: InkdashConfigEntry) -> bool:
     """Ein Gerät entfernen."""
-    return True
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
