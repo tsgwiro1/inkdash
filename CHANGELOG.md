@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Testfirmware für inkdash 2 auf dem Seeed XIAO nRF52840
+  (`pio run -e xiaotest`): zeichnet das Beispielbild, sendet Akkustand und
+  Spannung als BTHome über BLE und nimmt Firmware-Updates über BLE an.
+  Schickt den unbenutzten QSPI-Flash in den Tiefschlaf. Die Variante
+  `xiaotest_off` schaltet nach dem Bild ganz ab, zum Messen des Ruhestroms.
+- Umbauschema `hardware/inkdash2-umbau.svg`: Room Meter Plus als Akkuträger,
+  XIAO an Stelle des ESP-12F, Displaykabel direkt am XIAO.
+
 ### Changed
 
 - Blueprint schickt die Nachricht sofort, wenn ein Fenster oder eine Türe

@@ -54,3 +54,40 @@ im Betrieb (2026-12-07).
 - **Ruhestrom:** Vor dem Einsatz messen, über die Steckbrücke J6. Ein
   defektes TP4056-Modul kann den Ruhestrom verzehnfachen.
 - **Zellen:** Beide Halter nur mit gleichen Zellen bestücken.
+
+## inkdash 2: Umbau auf Seeed XIAO nRF52840
+
+Schema: [inkdash2-umbau.svg](inkdash2-umbau.svg). Die Platine dient nur noch
+als Akkuträger mit Ladeteil; alles andere ist ausgelötet.
+
+- **Bleibt:** Akkuhalter, J6 (Strommessung), TP4056-Modul. Es lädt mit 1 A
+  über seinen eigenen USB-Anschluss, sein DW01 schützt die Zelle vor
+  Tiefentladung. Der Minuspol der Zelle hängt nur am Modul (B−), dessen P−
+  ist die Masse der Schaltung.
+- **XIAO:** an Stelle des ESP-12F aufgeklebt, USB-C zum Flashen. BAT+ an VBAT
+  (J6 Pin 1), BAT− an GND (Pad 7 des TP4056). Die beiden Pads liegen auf der
+  Unterseite des XIAO: Drähte vor dem Aufkleben anlöten.
+- **Display:** Kabel direkt am XIAO, in der Reihenfolge der Adern.
+
+| XIAO | Display (DESPI-C02) |
+|---|---|
+| 3V3 | 3.3V |
+| GND | GND |
+| D0 | SDI (DIN) |
+| D1 | SCK |
+| D2 | CS |
+| D3 | D/C |
+| D4 | RES |
+| D5 | BUSY |
+
+Die Display-Versorgung gehört an **3V3**, nicht an den 5V-Pin: Ohne USB
+startet das Display dort nicht, BUSY wird nie fertig, und die Schaltung
+zieht rund 19 mA.
+
+Die Firmware legt SPI auf D0/D1 und hält CS und RST im Schlaf aktiv hoch;
+Pull-up-Widerstände braucht es nicht. Die Akkuspannung misst der XIAO intern
+über BAT+ (Teiler 1 MΩ / 510 kΩ, P0.14 dauernd tief, 40 µs Erfassungszeit).
+
+Ruhestrom über J6, gemessen 2026-12-31 mit dem QSPI-Flash im Tiefschlaf:
+6.4 µA ganz abgeschaltet (System OFF), 9 µA zwischen den Sendungen im
+Betrieb. Ohne Tiefschlaf des Flash waren es 18 µA bzw. rund 65 µA.

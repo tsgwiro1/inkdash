@@ -14,3 +14,10 @@ PLAN.md
 
 # Python-Umgebung der Werkzeuge
 tools/.venv/
+
+# Fotos und Original-Exporte der Platine (EasyEDA) bleiben lokal; im Repo
+# steht die eigene Zeichnung hardware/inkdash2-umbau.svg.
+hardware/*.JPG
+hardware/*.jpg
+hardware/Schematic_*.png
+hardware/PCB_*.json
