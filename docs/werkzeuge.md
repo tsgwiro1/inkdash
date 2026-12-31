@@ -47,3 +47,14 @@ tools/preview.sh vorschau.png
 Übersetzt `src/dashboard.cpp` und Adafruit GFX für den Rechner und zeichnet
 die Beispielwerte aus `src/demo.h` in einen `GFXcanvas8`. Das Bild ist
 pixelgleich mit dem Display.
+
+## Icon der Integration
+
+```bash
+tools/.venv/bin/python tools/make_icon.py
+```
+
+Zeichnet `assets/icon.svg` und daraus `icon.png`, `dark_icon.png` (je mit
+`@2x`) in `custom_components/inkdash/brand/`. Home Assistant zeigt sie ab
+Version 2026.3 für die Integration an.
+

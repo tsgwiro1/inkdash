@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   installierbar über HACS): findet das Gerät über Bluetooth und schreibt
   mit dem Dienst `inkdash.send`, auch über ESPHome-Proxys. Sendet nur, wenn
   sich der Inhalt geändert hat, sonst nach der halben Zeit von `cfg.stale`.
+- Icon der Integration (`custom_components/inkdash/brand/`, ab Home
+  Assistant 2026.3), gezeichnet von `tools/make_icon.py`.
 - Blueprint: Feld «inkdash 2 (Bluetooth)». Ist ein Gerät gewählt, geht die
   Nachricht über `inkdash.send` statt per MQTT.
 - Testfirmware für inkdash 2 auf dem Seeed XIAO nRF52840
