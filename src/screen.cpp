@@ -2,7 +2,13 @@
 
 #include <GxEPD2_4G_4G.h>
 
+#ifdef ARDUINO_ARCH_NRF52
+#include <SPI.h>
+
+#include "pins_xiao.h"
+#else
 #include "pins.h"
+#endif
 #include "text.h"
 
 namespace {
@@ -11,6 +17,11 @@ namespace {
 // RAM für WLAN und MQTT. Gezeichnet wird in zwei Seiten.
 GxEPD2_4G_4G<GxEPD2_371, GxEPD2_371::HEIGHT / 2> grey4(
     GxEPD2_371(PIN_EP_CS, PIN_EP_DC, PIN_EP_RST, PIN_EP_BUSY));
+
+#ifdef ARDUINO_ARCH_NRF52
+// inkdash 2: SPI auf D0/D1 statt der Vorgabe D8/D10
+SPIClass epdSpi(NRF_SPIM2, PIN_EP_UNUSED_MISO, PIN_EP_SCK, PIN_EP_DIN);
+#endif
 
 template <typename D>
 void paint(D &disp, const DashData &d, bool full, int16_t y, int16_t h) {
@@ -45,7 +56,11 @@ void paintMessage(D &disp, const char *title, const char *l1, const char *l2, co
 }  // namespace
 
 void screenBegin(bool coldStart) {
+#ifdef ARDUINO_ARCH_NRF52
+  grey4.init(0, coldStart, 10, false, epdSpi, SPISettings(4000000, MSBFIRST, SPI_MODE0));
+#else
   grey4.init(0, coldStart, 10, false);
+#endif
 }
 
 uint8_t screenDraw(const DashData &d, bool full, uint32_t lastHash[REG_COUNT], uint8_t mask) {
@@ -88,4 +103,11 @@ void screenMessage(const char *title, const char *line1, const char *line2, cons
 
 void screenEnd() {
   grey4.hibernate();
+#ifdef ARDUINO_ARCH_NRF52
+  // CS und RST im Schlaf aktiv hoch, es gibt keine Pull-ups auf der Platine
+  pinMode(PIN_EP_CS, OUTPUT);
+  digitalWrite(PIN_EP_CS, HIGH);
+  pinMode(PIN_EP_RST, OUTPUT);
+  digitalWrite(PIN_EP_RST, HIGH);
+#endif
 }

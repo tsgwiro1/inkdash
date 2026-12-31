@@ -1,0 +1,17 @@
+send:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: inkdash
+    payload:
+      required: true
+      example: '{"v":1,"ts":1765121880,"date":"Mo 7. Dez","hm":"16:38"}'
+      selector:
+        text:
+          multiline: true
+    force:
+      default: false
+      selector:
+        boolean:

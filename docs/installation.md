@@ -90,3 +90,34 @@ schläft ohne Wecker. Jeder Druck auf RESET geht einen Schritt weiter:
 
 Dabei flackert jeweils nur der neu gezeichnete Bereich. Bleibt das Display leer, ist meist
 die Belegung falsch – siehe [hardware/README.md](../hardware/README.md).
+
+## inkdash 2
+
+Seeed XIAO nRF52840 auf der umgebauten Platine
+([hardware/README.md](../hardware/README.md#inkdash-2-umbau-auf-seeed-xiao-nrf52840)).
+
+**Firmware** über USB-C am XIAO:
+
+```bash
+pio run -e inkdash2 -t upload
+```
+
+Läuft schon eine Firmware, startet der Upload den Bootloader selbst. Sonst
+RESET am XIAO zweimal kurz drücken: Die LED pulsiert, am Rechner erscheint
+ein Laufwerk. Später geht ein Update auch über Bluetooth (DFU), mit der
+Datei `.pio/build/inkdash2/firmware.zip`, zum Beispiel mit der App
+nRF Device Firmware Update (Packet Receipt Notification auf 4).
+
+Nach dem Start zeigt das Display «Warte auf Daten» und seinen
+Bluetooth-Namen `inkdash-XXXX`.
+
+**Integration in Home Assistant** über HACS: dieses Repository als
+benutzerdefiniertes Repository vom Typ Integration eintragen, inkdash
+installieren, Home Assistant neu starten. Das Gerät erscheint dann unter
+den gefundenen Geräten; bestätigen. Die BTHome-Integration findet es
+ebenfalls und legt Akku, Spannung und Signalstärke als Sensoren an.
+
+**Blueprint:** in der Automation unter «Gerät» bei «inkdash 2 (Bluetooth)»
+das Gerät wählen. Die Nachricht geht dann über den Dienst `inkdash.send`
+statt per MQTT.
+

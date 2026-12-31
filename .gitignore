@@ -21,3 +21,6 @@ hardware/*.JPG
 hardware/*.jpg
 hardware/Schematic_*.png
 hardware/PCB_*.json
+
+# Python
+__pycache__/

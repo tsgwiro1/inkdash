@@ -1,0 +1,41 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "bluetooth_confirm": {
+        "description": "Set up {name}?"
+      },
+      "user": {
+        "description": "Choose a device",
+        "data": {
+          "address": "Device"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This device is already set up.",
+      "no_devices_found": "No inkdash device found in range.",
+      "not_supported": "Not an inkdash device."
+    }
+  },
+  "services": {
+    "send": {
+      "name": "Send message",
+      "description": "Writes the message to the display over Bluetooth if its content changed or the last send is older than half of cfg.stale.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "The inkdash device"
+        },
+        "payload": {
+          "name": "Message",
+          "description": "JSON as in docs/datenformat.md"
+        },
+        "force": {
+          "name": "Always send",
+          "description": "Send even if nothing changed"
+        }
+      }
+    }
+  }
+}

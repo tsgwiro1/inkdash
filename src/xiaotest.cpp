@@ -24,6 +24,7 @@
 
 #include "dashboard.h"
 #include "demo.h"
+#include "xiao_power.h"
 
 namespace {
 
@@ -67,41 +68,6 @@ float readBattery() {
   for (int i = 0; i < 8; i++) sum += analogRead(PIN_VBAT);
   const float mv = (sum / 8.0f) * 3000.0f / 4096.0f;
   return mv * (1510.0f / 510.0f) / 1000.0f * VBAT_FACTOR;
-}
-
-// Der QSPI-Flash des XIAO (P25Q16H, unbenutzt) zieht im Standby gut 10 µA.
-// Befehl 0xB9 schickt ihn in den Tiefschlaf (Deep Power-Down, < 1 µA); er
-// bleibt dort bis zum Befehl 0xAB oder bis die Spannung weg ist.
-void flashDeepPowerDown() {
-  NRF_QSPI->PSEL.SCK = g_ADigitalPinMap[PIN_QSPI_SCK];
-  NRF_QSPI->PSEL.CSN = g_ADigitalPinMap[PIN_QSPI_CS];
-  NRF_QSPI->PSEL.IO0 = g_ADigitalPinMap[PIN_QSPI_IO0];
-  NRF_QSPI->PSEL.IO1 = g_ADigitalPinMap[PIN_QSPI_IO1];
-  NRF_QSPI->PSEL.IO2 = g_ADigitalPinMap[PIN_QSPI_IO2];
-  NRF_QSPI->PSEL.IO3 = g_ADigitalPinMap[PIN_QSPI_IO3];
-  NRF_QSPI->IFCONFIG0 = 0;
-  NRF_QSPI->IFCONFIG1 = (15UL << QSPI_IFCONFIG1_SCKFREQ_Pos) | 1;  // langsam, 2 MHz
-  NRF_QSPI->ENABLE = 1;
-
-  NRF_QSPI->EVENTS_READY = 0;
-  NRF_QSPI->TASKS_ACTIVATE = 1;
-  uint32_t t = millis();
-  while (!NRF_QSPI->EVENTS_READY && millis() - t < 50) {}
-
-  NRF_QSPI->EVENTS_READY = 0;
-  NRF_QSPI->CINSTRCONF = (0xB9UL << QSPI_CINSTRCONF_OPCODE_Pos) |
-                         (QSPI_CINSTRCONF_LENGTH_1B << QSPI_CINSTRCONF_LENGTH_Pos) |
-                         (1UL << QSPI_CINSTRCONF_LIO2_Pos) | (1UL << QSPI_CINSTRCONF_LIO3_Pos);
-  t = millis();
-  while (!NRF_QSPI->EVENTS_READY && millis() - t < 50) {}
-
-  NRF_QSPI->TASKS_DEACTIVATE = 1;
-  *(volatile uint32_t *)0x40029054UL = 1;  // Errata 122: Strom nach Deaktivieren
-  NRF_QSPI->ENABLE = 0;
-
-  // CS hoch halten, die übrigen Leitungen nicht treiben
-  pinMode(PIN_QSPI_CS, OUTPUT);
-  digitalWrite(PIN_QSPI_CS, HIGH);
 }
 
 uint8_t socFromVoltage(float v) {

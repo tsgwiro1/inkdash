@@ -1,0 +1,41 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "bluetooth_confirm": {
+        "description": "{name} einrichten?"
+      },
+      "user": {
+        "description": "Gerät wählen",
+        "data": {
+          "address": "Gerät"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Dieses Gerät ist schon eingerichtet.",
+      "no_devices_found": "Kein inkdash-Gerät in Reichweite gefunden.",
+      "not_supported": "Kein inkdash-Gerät."
+    }
+  },
+  "services": {
+    "send": {
+      "name": "Nachricht senden",
+      "description": "Schreibt die Nachricht über Bluetooth zum Display, wenn sich am Inhalt etwas geändert hat oder das letzte Senden länger als die halbe Zeit von cfg.stale zurückliegt.",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Das inkdash-Gerät"
+        },
+        "payload": {
+          "name": "Nachricht",
+          "description": "JSON nach docs/datenformat.md"
+        },
+        "force": {
+          "name": "Immer senden",
+          "description": "Auch senden, wenn sich nichts geändert hat"
+        }
+      }
+    }
+  }
+}

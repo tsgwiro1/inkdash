@@ -1,0 +1,19 @@
+{
+  "domain": "inkdash",
+  "name": "inkdash",
+  "bluetooth": [
+    {
+      "local_name": "inkdash-*",
+      "connectable": true
+    }
+  ],
+  "codeowners": ["@tsgwiro1"],
+  "config_flow": true,
+  "dependencies": ["bluetooth_adapters"],
+  "documentation": "https://github.com/tsgwiro1/inkdash/blob/main/docs/ble.md",
+  "integration_type": "device",
+  "iot_class": "assumed_state",
+  "issue_tracker": "https://github.com/tsgwiro1/inkdash/issues",
+  "requirements": [],
+  "version": "0.2.0"
+}

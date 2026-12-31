@@ -94,12 +94,18 @@ Platine «Room Meter Plus» Rev 1.0 mit ESP-12F, zwei Haltern für
 18650-Zellen und einem ePaper GooDisplay GDEW0371W7 (3.7", 240 × 416,
 4 Graustufen). Beschreibung in [hardware/README.md](hardware/README.md).
 
+**inkdash 2:** dieselbe Platine, umgebaut auf einen Seeed XIAO nRF52840.
+Home Assistant schreibt die Nachricht über Bluetooth (auch über
+ESPHome-Proxys), mit der Integration in `custom_components/inkdash`. Siehe
+[docs/ble.md](docs/ble.md) und [docs/installation.md](docs/installation.md#inkdash-2).
+
 ## 📚 Dokumentation
 
 | Datei | Inhalt |
 |---|---|
 | [docs/installation.md](docs/installation.md) | Bauen, Adapter anschliessen, flashen |
 | [docs/datenformat.md](docs/datenformat.md) | Die Nachricht von Home Assistant ans Display, und der Blueprint dazu |
+| [docs/ble.md](docs/ble.md) | inkdash 2: Bluetooth-Protokoll, wann Home Assistant sendet |
 | [docs/entscheidungen.md](docs/entscheidungen.md) | Warum es so gebaut ist – Datenweg, eine Seite, Symbole, Schrift, Strom |
 | [docs/werkzeuge.md](docs/werkzeuge.md) | Wettersymbole, Schriften und Vorschau neu erzeugen |
 | [hardware/README.md](hardware/README.md) | Platine, Belegung, Umbau |

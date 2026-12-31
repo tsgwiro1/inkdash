@@ -1,6 +1,8 @@
 #include "battery.h"
 
+#ifndef ARDUINO_ARCH_NRF52
 #include "pins.h"
+#endif
 
 namespace {
 
@@ -17,6 +19,7 @@ constexpr CurvePoint LI_ION_CURVE[] = {
 
 }  // namespace
 
+#ifndef ARDUINO_ARCH_NRF52
 void batteryBegin() {
   pinMode(PIN_M_BAT, OUTPUT);
   digitalWrite(PIN_M_BAT, HIGH);
@@ -34,6 +37,23 @@ uint16_t batteryRaw() {
 void batteryEnd() {
   digitalWrite(PIN_M_BAT, LOW);
 }
+#else
+float batteryReadXiao(float factor) {
+  // Teiler des XIAO: BAT+ – 1 MΩ – P0.31 – 510 kΩ – P0.14. P0.14 dauernd
+  // tief: liegt es hoch, sieht P0.31 bei vollem Akku mehr als 3.3 V. Der
+  // Teiler ist hochohmig, der SAADC braucht 40 µs Erfassungszeit.
+  pinMode(VBAT_ENABLE, OUTPUT);
+  digitalWrite(VBAT_ENABLE, LOW);
+  analogReference(AR_INTERNAL_3_0);
+  analogReadResolution(12);
+  analogSampleTime(40);
+  constexpr int SAMPLES = 8;
+  uint32_t sum = 0;
+  for (int i = 0; i < SAMPLES; i++) sum += analogRead(PIN_VBAT);
+  const float mv = (sum / float(SAMPLES)) * 3000.0f / 4096.0f;
+  return mv * (1510.0f / 510.0f) / 1000.0f * factor;
+}
+#endif
 
 uint8_t batteryPercent(float volt) {
   if (volt >= LI_ION_CURVE[0].volt) {

@@ -2,8 +2,10 @@ blueprint:
   name: inkdash – Dashboard senden
   description: >-
     Baut die Nachricht für ein inkdash-ePaper (Wetter, Energie, Räume, Auto,
-    offene Fenster und Türen) und schickt sie per MQTT retained an
-    inkdash/<Gerätename>/screen. Format: docs/datenformat.md im Repository.
+    offene Fenster und Türen) und schickt sie an das Display: inkdash 2 über
+    Bluetooth (Integration inkdash, Dienst inkdash.send), sonst per MQTT
+    retained an inkdash/<Gerätename>/screen. Format: docs/datenformat.md im
+    Repository.
   domain: automation
   author: tsgwiro1
   source_url: https://github.com/tsgwiro1/inkdash/blob/main/homeassistant/blueprints/inkdash_publish.yaml
@@ -14,9 +16,20 @@ blueprint:
       name: Gerät
       icon: mdi:tablet
       input:
+        ble_device:
+          name: inkdash 2 (Bluetooth)
+          description: >-
+            Gerät der Integration inkdash. Ist es gewählt, geht die Nachricht
+            über Bluetooth dorthin und nicht per MQTT.
+          default: ""
+          selector:
+            device:
+              integration: inkdash
         device_name:
-          name: Gerätename
-          description: Teil des Topics inkdash/<Gerätename>/screen, wie im Portal des Geräts.
+          name: Gerätename (MQTT)
+          description: >-
+            Nur für inkdash über WLAN: Teil des Topics
+            inkdash/<Gerätename>/screen, wie im Portal des Geräts.
           default: inkdash
           selector:
             text: {}
@@ -270,6 +283,7 @@ triggers:
       {{ (openings_t or {}) | list | select('is_state', 'on') | list | count is even }}
 
 variables:
+  ble_device: !input ble_device
   device_name: !input device_name
   day_interval: !input day_interval
   night_interval: !input night_interval
@@ -403,11 +417,20 @@ actions:
              'cfg': cfg} -%}
         {%- if ns.car -%}{%- set msg = dict(msg, car=ns.car) -%}{%- endif -%}
         {{ msg | to_json(ensure_ascii=false) }}
-  - action: mqtt.publish
-    data:
-      topic: "inkdash/{{ device_name }}/screen"
-      # payload ist schon JSON-Text; nochmals to_json gäbe einen String in
-      # Anführungszeichen
-      payload: "{{ payload }}"
-      retain: true
-      qos: 1
+  - if:
+      - condition: template
+        value_template: "{{ ble_device | string | length > 0 }}"
+    then:
+      - action: inkdash.send
+        data:
+          device_id: "{{ ble_device }}"
+          payload: "{{ payload }}"
+    else:
+      - action: mqtt.publish
+        data:
+          topic: "inkdash/{{ device_name }}/screen"
+          # payload ist schon JSON-Text; nochmals to_json gäbe einen String in
+          # Anführungszeichen
+          payload: "{{ payload }}"
+          retain: true
+          qos: 1

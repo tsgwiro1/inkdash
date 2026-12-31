@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Firmware für inkdash 2 auf dem Seeed XIAO nRF52840 (`pio run -e
+  inkdash2`): wirbt alle 2 s über Bluetooth, nimmt die Nachricht von Home
+  Assistant über eine eigene GATT-Schnittstelle an, zeichnet die geänderten
+  Bereiche und schläft dazwischen. Akku und Spannung als BTHome im
+  Advertising, Updates über Bluetooth (DFU). Protokoll: `docs/ble.md`.
+- Integration `inkdash` für Home Assistant (`custom_components/inkdash`,
+  installierbar über HACS): findet das Gerät über Bluetooth und schreibt
+  mit dem Dienst `inkdash.send`, auch über ESPHome-Proxys. Sendet nur, wenn
+  sich der Inhalt geändert hat, sonst nach der halben Zeit von `cfg.stale`.
+- Blueprint: Feld «inkdash 2 (Bluetooth)». Ist ein Gerät gewählt, geht die
+  Nachricht über `inkdash.send` statt per MQTT.
 - Testfirmware für inkdash 2 auf dem Seeed XIAO nRF52840
   (`pio run -e xiaotest`): zeichnet das Beispielbild, sendet Akkustand und
   Spannung als BTHome über BLE und nimmt Firmware-Updates über BLE an.
