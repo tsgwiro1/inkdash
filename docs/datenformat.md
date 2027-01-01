@@ -68,6 +68,41 @@ Nachricht im RAM hält.
 | `cfg.full` | Zähler, der einmal am Tag weiterspringt. Ändert er sich, zeichnet das Display das ganze Bild neu (gegen Geisterbilder). |
 | `cfg.stale` | Sekunden ohne neue Nachricht (`ts` unverändert), nach denen die Daten als veraltet gelten |
 
+## Weitere Seiten (inkdash 2)
+
+inkdash 2 hat einen Taster und blättert durch bis zu drei Seiten. Alle
+stehen in derselben Nachricht, das Gerät blättert ohne Home Assistant. Nach
+5 Minuten ohne Druck zeigt es wieder Seite 1. Fehlt ein Schlüssel, gibt es
+die Seite nicht; inkdash über WLAN überliest beide.
+
+```json
+"p2": {
+  "r": [["Wohnzimmer", 21.6, 41], ["Schlafen", 20.9, 45]],
+  "o": [["Küche", 1], ["Büro", 0], ["Haustüre", null]]
+},
+"p3": {
+  "car": {"n": "Auto", "pl": 1, "ch": 0, "soc": 40, "tg": 80, "km": 182,
+          "kw": null, "pt": "Plan 06:00 → 80 %"},
+  "h": {"s": "Wärmepumpe steht (Keine Anforderung)", "el": 40, "th": 0,
+        "cop": 0, "ww": 55.2, "ta": 5.8, "tm": 4.3,
+        "sp": [54.5, 23.5, 23.3, 23.1], "m": ["Abtauung"]}
+}
+```
+
+| Schlüssel | Inhalt |
+|---|---|
+| `p2.r` | Räume, höchstens 8: Name, °C, Feuchte % |
+| `p2.o` | Fenster und Türen, höchstens 14: Name, 1 offen, 0 zu, `null` unbekannt |
+| `p3.car` | Auto: Name, eingesteckt (`pl`), lädt (`ch`), Ladestand, Ziel (%), Reichweite (km), Ladeleistung (kW), Ladeplan als Text (`pt`, leer = keiner). Fehlt es, steht «kein Auto eingerichtet». |
+| `p3.h.s` | Zustand der Wärmepumpe als Text; ein Teil in Klammern am Ende steht rechts im Band |
+| `p3.h.el`, `th`, `cop` | elektrisch (W), Wärme (W), COP (0 = «–») |
+| `p3.h.ww`, `ta`, `tm` | Warmwasser, aussen, Mitteltemperatur, °C |
+| `p3.h.sp` | Speicherfühler von oben nach unten (S1 …), höchstens 4, °C |
+| `p3.h.m` | aktive Meldungen als Text, höchstens 4; leer = «keine Meldungen» |
+
+Mit allen drei Seiten ist die Nachricht rund 1.3 KB gross, erlaubt sind
+4 KB.
+
 Eine Nachricht, die versehentlich als JSON-String verpackt ankommt
 (`"{\"v\":1,…}"`), packt das Gerät einmal aus.
 

@@ -14,7 +14,10 @@
 #pragma once
 
 #include <Adafruit_GFX.h>
+#include <stddef.h>
 #include <stdint.h>
+
+#include "view.h"
 
 constexpr uint8_t DASH_UNKNOWN = 0xFF;   // Ladestand o.ä. unbekannt
 constexpr uint8_t DASH_FORECAST_DAYS = 4;
@@ -39,6 +42,7 @@ struct DashData {
   char stamp[6];        // Stand der Daten «15:38»
   uint8_t deviceSoc;    // Ladestand des Geräts in %, DASH_UNKNOWN
   bool stale;           // Daten veraltet: nur dann steht der Stand da
+  uint8_t pageCount;    // Seiten im Gerät; ab 2 Punkte in der Kopfzeile
 
   uint8_t icon;         // WeatherIcon
   float tOut, tHi, tLo;
@@ -80,14 +84,28 @@ enum DashRegion : uint8_t {
   REG_COUNT
 };
 
-struct DashRect {
-  int16_t y, h;  // volle Breite
-};
-
 DashRect dashRegionRect(uint8_t region);
+
+// Seite 1 als View (für screenDrawView)
+View dashboardView(const DashData &d);
 
 void drawDashboard(Adafruit_GFX &g, const DashData &d);
 
 // Prüfsumme je Bereich über alles, was drawDashboard dort zeichnen würde.
 // Gleiche Prüfsumme = gleiche Pixel (bis auf Zufallstreffer).
 void dashRegionHashes(const DashData &d, uint32_t out[REG_COUNT]);
+
+// Bausteine, die auch die weiteren Seiten (pages.h) brauchen
+
+// Temperatur «21.6°», ohne Nachkomma «22°», NAN «–»
+void dashFmtTemp(char *buf, size_t n, float t, bool decimals = true);
+// Leistung ohne Vorzeichen: unter 1 kW in W, darüber in kW
+void dashFmtPower(char *buf, size_t n, float w, uint8_t kwDecimals = 1);
+// Schwarzes Band, 16 hoch, Titel links, Zusatz rechts
+void dashBand(Adafruit_GFX &g, int16_t y, const char *left, const char *right);
+// Kopfzeile 0..19: Titel links, Seitenpunkte, Stand bei veralteten Daten,
+// Akku des Geräts
+void dashHeader(Adafruit_GFX &g, const char *title, bool stale, const char *stamp, uint8_t soc,
+                uint8_t page, uint8_t pageCount);
+// Haken 13 x 11, linke obere Ecke
+void dashCheck(Adafruit_GFX &g, int16_t x, int16_t y);

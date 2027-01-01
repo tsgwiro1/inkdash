@@ -4,8 +4,9 @@ blueprint:
     Baut die Nachricht für ein inkdash-ePaper (Wetter, Energie, Räume, Auto,
     offene Fenster und Türen) und schickt sie an das Display: inkdash 2 über
     Bluetooth (Integration inkdash, Dienst inkdash.send), sonst per MQTT
-    retained an inkdash/<Gerätename>/screen. Format: docs/datenformat.md im
-    Repository.
+    retained an inkdash/<Gerätename>/screen. inkdash 2 bekommt dazu die Seiten
+    «Räume» und «Auto und Heizung», durch die der Taster blättert. Format:
+    docs/datenformat.md im Repository.
   domain: automation
   author: tsgwiro1
   source_url: https://github.com/tsgwiro1/inkdash/blob/main/homeassistant/blueprints/inkdash_publish.yaml
@@ -258,6 +259,79 @@ blueprint:
           selector:
             entity:
               domain: sensor
+    pages_section:
+      name: Weitere Seiten (nur inkdash 2)
+      icon: mdi:book-open-page-variant
+      collapsed: true
+      description: >-
+        Seite 2 «Räume» und Seite 3 «Auto und Heizung», umgeschaltet mit dem
+        Taster am Gerät. Gehen nur über Bluetooth hinaus. Seite 2 zeigt alle
+        Fenster und Türen aus dem Abschnitt oben mit ihrem Zustand, Seite 3
+        das Auto aus dem Abschnitt «Auto».
+      input:
+        page_rooms:
+          name: Räume (Seite 2)
+          description: >-
+            Zuordnung Anzeigename → [Temperatur, Feuchte], eine Zeile je Raum,
+            höchstens 8, z.B. «Wohnzimmer: [sensor.wohnen_temperatur,
+            sensor.wohnen_feuchte]». Leer: keine Seite 2.
+          default: {}
+          selector:
+            object: {}
+        hp_state:
+          name: Wärmepumpe, Zustand als Text (Seite 3)
+          description: Leer lassen, wenn Seite 3 keine Heizung zeigen soll.
+          default: ""
+          selector:
+            entity:
+              domain: sensor
+        hp_heat:
+          name: Wärmeleistung (W)
+          default: ""
+          selector:
+            entity:
+              domain: sensor
+        hp_dhw:
+          name: Warmwasser
+          default: ""
+          selector:
+            entity:
+              domain: sensor
+        hp_outdoor:
+          name: Aussentemperatur der Wärmepumpe
+          default: ""
+          selector:
+            entity:
+              domain: sensor
+        hp_mean:
+          name: Mitteltemperatur
+          default: ""
+          selector:
+            entity:
+              domain: sensor
+        hp_storage:
+          name: Speicherfühler, von oben nach unten
+          description: Höchstens 4.
+          default: []
+          selector:
+            entity:
+              domain: sensor
+              multiple: true
+        hp_notes:
+          name: Meldungen
+          description: >-
+            Zuordnung Entität → Text; gezeigt wird, was «on» ist, z.B.
+            «binary_sensor.wp_defrost: Abtauung».
+          default: {}
+          selector:
+            object: {}
+        hp_rod:
+          name: Heizstab (W)
+          description: Erscheint als Meldung, solange er mehr als 100 W zieht.
+          default: ""
+          selector:
+            entity:
+              domain: sensor
 
 # queued: eine Änderung während eines Laufs geht nicht verloren
 mode: queued
@@ -315,6 +389,15 @@ variables:
   car_plan_enabled: !input car_plan_enabled
   car_plan_time: !input car_plan_time
   car_plan_soc: !input car_plan_soc
+  page_rooms: !input page_rooms
+  hp_state: !input hp_state
+  hp_heat: !input hp_heat
+  hp_dhw: !input hp_dhw
+  hp_outdoor: !input hp_outdoor
+  hp_mean: !input hp_mean
+  hp_storage: !input hp_storage
+  hp_notes: !input hp_notes
+  hp_rod: !input hp_rod
 
 actions:
   - action: weather.get_forecasts
@@ -416,6 +499,54 @@ actions:
              'o': ns.open,
              'cfg': cfg} -%}
         {%- if ns.car -%}{%- set msg = dict(msg, car=ns.car) -%}{%- endif -%}
+        {#- Seiten 2 und 3: nur inkdash 2 (Bluetooth) hat den Taster -#}
+        {%- if ble_device | string | length > 0 -%}
+          {%- set ps = namespace(r=[], o=[], sp=[], m=[]) -%}
+          {%- for name, ents in (page_rooms or {}).items() -%}
+            {%- set ents = ents if ents is list else [ents] -%}
+            {%- set ps.r = ps.r + [[name, num(ents[0]) | float(none),
+                                    num(ents[1], 0) | float(none) if ents | count > 1 else none]] -%}
+          {%- endfor -%}
+          {%- for e, label in (openings or {}).items() -%}
+            {%- set st = states(e) -%}
+            {%- set ps.o = ps.o + [[label, 1 if st == 'on' else (0 if st == 'off' else none)]] -%}
+          {%- endfor -%}
+          {%- if ps.r -%}{%- set msg = dict(msg, p2={'r': ps.r[:8], 'o': ps.o[:14]}) -%}{%- endif -%}
+          {%- set p3 = {} -%}
+          {%- if car_plugged -%}
+            {%- set plugged = is_state(car_plugged, 'on') -%}
+            {%- set charging = car_charging and is_state(car_charging, 'on') -%}
+            {%- set kw = (states(car_charge_power) | float(0) / 1000) | round(1) if car_charge_power else none -%}
+            {%- set plan = ('Plan ' ~ states(car_plan_time) ~ (' → ' ~ (states(car_plan_soc) | float(0) | int) ~ ' %' if car_plan_soc else ''))
+                           if car_plan_enabled and is_state(car_plan_enabled, 'on') and car_plan_time else '' -%}
+            {#- evcc meldet ohne Auto 0: dann lieber «–» -#}
+            {%- set soc = num(car_soc, 0) | float(none) -%}
+            {%- set km = num(car_range, 0) | float(none) -%}
+            {%- set tg = num(car_target, 0) | float(none) -%}
+            {%- set p3 = dict(p3, car={'n': car_name, 'pl': 1 if plugged else 0, 'ch': 1 if charging else 0,
+                                       'soc': soc if soc else none, 'tg': tg if tg else none,
+                                       'km': km if km else none, 'kw': kw if charging else none, 'pt': plan}) -%}
+          {%- endif -%}
+          {%- if hp_state -%}
+            {%- for e in (hp_storage or [])[:4] -%}
+              {%- set ps.sp = ps.sp + [num(e) | float(none)] -%}
+            {%- endfor -%}
+            {%- for e, label in (hp_notes or {}).items() if is_state(e, 'on') -%}
+              {%- set ps.m = ps.m + [label] -%}
+            {%- endfor -%}
+            {%- set rod = states(hp_rod) | float(0) if hp_rod else 0 -%}
+            {%- if rod > 100 -%}
+              {%- set ps.m = ps.m + ['Heizstab ' ~ '%.1f' | format(rod / 1000) ~ ' kW'] -%}
+            {%- endif -%}
+            {%- set p3 = dict(p3, h={'s': states(hp_state),
+                                     'el': watt(heatpump_power) | float(none), 'th': watt(hp_heat) | float(none),
+                                     'cop': num(heatpump_cop) | float(none),
+                                     'ww': num(hp_dhw) | float(none),
+                                     'ta': num(hp_outdoor) | float(none), 'tm': num(hp_mean) | float(none),
+                                     'sp': ps.sp, 'm': ps.m[:4]}) -%}
+          {%- endif -%}
+          {%- if p3 -%}{%- set msg = dict(msg, p3=p3) -%}{%- endif -%}
+        {%- endif -%}
         {{ msg | to_json(ensure_ascii=false) }}
   - if:
       - condition: template

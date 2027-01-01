@@ -1,6 +1,7 @@
 #!/bin/sh
-# Zeichnet das Dashboard mit den Beispielwerten auf dem Rechner und schreibt
-# vorschau.png (Winter links, Sommer rechts, 2-fach vergrössert).
+# Zeichnet die Seiten mit den Beispielwerten auf dem Rechner und schreibt
+# vorschau.png (Seite 1 Winter und Sommer, dann Seiten 2 und 3, 2-fach
+# vergrössert).
 #
 #   tools/preview.sh [ausgabe.png]
 #   tools/preview.sh --json nachricht.json [ausgabe.png]   eine Nachricht von HA
@@ -24,24 +25,24 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 c++ -std=c++17 -O1 -DARDUINO=100 $DEFS -w \
   -I tools/preview/shim -I "$GFX" -I src \
-  tools/preview/main.cpp src/dashboard.cpp src/text.cpp src/fonts.cpp "$GFX/Adafruit_GFX.cpp" \
+  tools/preview/main.cpp src/dashboard.cpp src/pages.cpp src/view.cpp src/text.cpp src/fonts.cpp "$GFX/Adafruit_GFX.cpp" \
   $EXTRA -o "$TMP/preview"
 if [ -n "$JSON" ]; then
-  "$TMP/preview" --json "$JSON" "$TMP/winter.pgm"
-  cp "$TMP/winter.pgm" "$TMP/summer.pgm"
+  "$TMP/preview" --json "$JSON" "$TMP"
 else
-  "$TMP/preview" "$TMP/winter.pgm" "$TMP/summer.pgm"
+  "$TMP/preview" "$TMP"
 fi
 tools/.venv/bin/python - "$TMP" "$OUT" <<'PY'
-import sys
+import glob, sys
 from PIL import Image
 tmp, out = sys.argv[1], sys.argv[2]
-a = Image.open(f"{tmp}/winter.pgm").convert("L")
-b = Image.open(f"{tmp}/summer.pgm").convert("L")
+files = sorted(glob.glob(f"{tmp}/*.pgm"), key=lambda p: int(p.rsplit("/", 1)[1][:-4]))
+pics = [Image.open(f).convert("L") for f in files]
 pad = 16
-sheet = Image.new("L", (a.width + b.width + 3 * pad, a.height + 2 * pad), 200)
-sheet.paste(a, (pad, pad))
-sheet.paste(b, (a.width + 2 * pad, pad))
+w, h = pics[0].size
+sheet = Image.new("L", (len(pics) * (w + pad) + pad, h + 2 * pad), 200)
+for i, pic in enumerate(pics):
+    sheet.paste(pic, (pad + i * (w + pad), pad))
 sheet = sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST)
 sheet.save(out)
 print(f"Vorschau nach {out}")

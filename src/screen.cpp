@@ -10,6 +10,7 @@
 #include "pins.h"
 #endif
 #include "text.h"
+#include "view.h"
 
 namespace {
 
@@ -24,7 +25,7 @@ SPIClass epdSpi(NRF_SPIM2, PIN_EP_UNUSED_MISO, PIN_EP_SCK, PIN_EP_DIN);
 #endif
 
 template <typename D>
-void paint(D &disp, const DashData &d, bool full, int16_t y, int16_t h) {
+void paint(D &disp, const View &v, bool full, int16_t y, int16_t h) {
   disp.setRotation(0);
   if (full) {
     disp.setFullWindow();
@@ -33,7 +34,7 @@ void paint(D &disp, const DashData &d, bool full, int16_t y, int16_t h) {
   }
   disp.firstPage();
   do {
-    drawDashboard(disp, d);
+    v.draw(disp, v.data);
   } while (disp.nextPage());
 }
 
@@ -63,38 +64,47 @@ void screenBegin(bool coldStart) {
 #endif
 }
 
-uint8_t screenDraw(const DashData &d, bool full, uint32_t lastHash[REG_COUNT], uint8_t mask) {
-  uint32_t hash[REG_COUNT];
-  dashRegionHashes(d, hash);
+uint8_t screenDrawView(const View &v, bool full, uint32_t lastHash[VIEW_MAX_REGIONS],
+                       uint8_t mask) {
+  uint32_t hash[VIEW_MAX_REGIONS];
+  viewHashes(v, hash);
   if (!full) {
     // ausgeblendete Bereiche gelten als unverändert
-    for (uint8_t r = 0; r < REG_COUNT; r++) {
+    for (uint8_t r = 0; r < v.regionCount; r++) {
       if (!(mask & (1 << r))) hash[r] = lastHash[r];
     }
   }
   uint8_t drawn = 0;
   if (full) {
-    paint(grey4, d, true, 0, 0);
-    drawn = REG_COUNT;
+    paint(grey4, v, true, 0, 0);
+    drawn = v.regionCount;
   } else {
     // Ein Teilbild vom ersten bis zum letzten geänderten Bereich. Jeder
     // Refresh dauert gleich lang (~2.5 s), egal wie gross das Fenster ist:
     // Getrennte Teilbilder kosten mehr Wachzeit als ein gemeinsames.
     int8_t first = -1, last = -1;
-    for (uint8_t r = 0; r < REG_COUNT; r++) {
+    for (uint8_t r = 0; r < v.regionCount; r++) {
       if (hash[r] == lastHash[r]) continue;
       if (first < 0) first = r;
       last = r;
     }
     if (first >= 0) {
-      const DashRect a = dashRegionRect(first);
-      const DashRect b = dashRegionRect(last);
-      paint(grey4, d, false, a.y, b.y + b.h - a.y);
+      const DashRect a = v.regions[first];
+      const DashRect b = v.regions[last];
+      paint(grey4, v, false, a.y, b.y + b.h - a.y);
       drawn = last - first + 1;
     }
   }
   memcpy(lastHash, hash, sizeof(hash));
   return drawn;
+}
+
+uint8_t screenDraw(const DashData &d, bool full, uint32_t lastHash[REG_COUNT], uint8_t mask) {
+  uint32_t h[VIEW_MAX_REGIONS];
+  memcpy(h, lastHash, sizeof(uint32_t) * REG_COUNT);
+  const uint8_t n = screenDrawView(dashboardView(d), full, h, mask);
+  memcpy(lastHash, h, sizeof(uint32_t) * REG_COUNT);
+  return n;
 }
 
 void screenMessage(const char *title, const char *line1, const char *line2, const char *line3) {

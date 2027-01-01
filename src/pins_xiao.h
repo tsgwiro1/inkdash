@@ -15,3 +15,6 @@ constexpr int8_t PIN_EP_DC = D3;
 constexpr int8_t PIN_EP_RST = D4;
 constexpr int8_t PIN_EP_BUSY = D5;
 constexpr uint8_t PIN_EP_UNUSED_MISO = D9;  // SPI braucht einen, nicht verdrahtet
+
+// Taster gegen GND, interner Pull-up: blättert durch die Seiten
+constexpr uint8_t PIN_BUTTON = D8;

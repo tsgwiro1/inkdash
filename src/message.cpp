@@ -131,3 +131,83 @@ bool messageParse(const char *json, size_t len, DashData &d, MsgCfg &cfg, uint32
   cfg.staleS = c["stale"].is<int32_t>() ? c["stale"].as<int32_t>() : -1;
   return true;
 }
+
+namespace {
+
+// [ist, soll] oder eine Zahl
+void pair(JsonVariantConst v, float &is, float &set) {
+  if (v.is<JsonArrayConst>()) {
+    is = num(v[0]);
+    set = num(v[1]);
+  } else {
+    is = num(v);
+    set = NAN;
+  }
+}
+
+bool flag(JsonVariantConst v) {
+  return v.is<bool>() ? v.as<bool>() : (v.is<float>() && v.as<float>() != 0);
+}
+
+}  // namespace
+
+bool messageParsePages(const char *json, size_t len, Page2Data &p2, Page3Data &p3, bool &has2,
+                       bool &has3) {
+  JsonDocument doc;
+  if (deserializeJson(doc, json, len)) return false;
+  if (doc.is<const char *>()) {
+    JsonDocument inner;
+    if (deserializeJson(inner, doc.as<const char *>())) return false;
+    doc = inner;
+  }
+
+  memset(&p2, 0, sizeof(p2));
+  JsonObjectConst a = doc["p2"];
+  has2 = !a.isNull();
+  for (JsonArrayConst r : a["r"].as<JsonArrayConst>()) {
+    if (p2.roomCount >= PAGE_ROOMS) break;
+    PageRoom &x = p2.rooms[p2.roomCount++];
+    copy(x.name, sizeof(x.name), r[0]);
+    x.t = num(r[1]);
+    x.h = num(r[2]);
+  }
+  for (JsonArrayConst o : a["o"].as<JsonArrayConst>()) {
+    if (p2.openingCount >= PAGE_OPENINGS) break;
+    PageOpening &x = p2.openings[p2.openingCount++];
+    copy(x.name, sizeof(x.name), o[0]);
+    x.open = o[1].is<float>() || o[1].is<bool>() ? (flag(o[1]) ? 1 : 0) : -1;
+  }
+
+  memset(&p3, 0, sizeof(p3));
+  JsonObjectConst b = doc["p3"];
+  has3 = !b.isNull();
+  JsonObjectConst car = b["car"];
+  p3.carKnown = !car.isNull();
+  copy(p3.carName, sizeof(p3.carName), car["n"]);
+  p3.carPlugged = flag(car["pl"]);
+  p3.carCharging = flag(car["ch"]);
+  p3.carSoc = pct(car["soc"]);
+  p3.carTarget = pct(car["tg"]);
+  p3.carRangeKm = num(car["km"]);
+  p3.carKw = num(car["kw"]);
+  copy(p3.carPlan, sizeof(p3.carPlan), car["pt"]);
+
+  JsonObjectConst h = b["h"];
+  copy(p3.hpState, sizeof(p3.hpState), h["s"]);
+  p3.hpElW = num(h["el"]);
+  p3.hpHeatW = num(h["th"]);
+  p3.hpCop = num(h["cop"]);
+  float set;  // «ww» darf auch [ist, soll] sein, gezeigt wird nur ist
+  pair(h["ww"], p3.dhw, set);
+  p3.tOut = num(h["ta"]);
+  p3.tMean = num(h["tm"]);
+  for (JsonVariantConst v : h["sp"].as<JsonArrayConst>()) {
+    if (p3.storageCount >= PAGE_STORAGE) break;
+    p3.storage[p3.storageCount++] = num(v);
+  }
+  for (JsonVariantConst v : h["m"].as<JsonArrayConst>()) {
+    if (p3.noteCount >= PAGE_NOTES) break;
+    copy(p3.notes[p3.noteCount++], sizeof(p3.notes[0]), v);
+  }
+  return true;
+}

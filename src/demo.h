@@ -11,6 +11,7 @@
 #include <string.h>
 
 #include "dashboard.h"
+#include "pages.h"
 #include "weather_icons.h"
 
 inline void demoDay(DashForecast &f, const char *day, uint8_t icon, float hi, float lo) {
@@ -121,4 +122,49 @@ inline void demoAllClosed(DashData &d) {
   d.carPlugged = false;
   d.openCount = 0;
   d.openNames[0] = '\0';
+}
+
+// Seiten 2 und 3 mit Werten von einem Winterabend
+inline void demoPages(Page2Data &a, Page3Data &b) {
+  memset(&a, 0, sizeof(a));
+  const char *rooms[] = {"Wohnzimmer", "Schlafen", "Dachboden", "Heizraum", "Waschraum", "Hobbyraum",
+                         "Vorratsraum"};
+  const float t[] = {21.6f, 20.9f, 16.4f, 20.9f, 18.2f, 19.5f, 14.8f};
+  const float h[] = {41, 45, 52, 31, 58, 47, 61};
+  for (uint8_t i = 0; i < 7; i++) {
+    strncpy(a.rooms[i].name, rooms[i], sizeof(a.rooms[i].name) - 1);
+    a.rooms[i].t = t[i];
+    a.rooms[i].h = h[i];
+  }
+  a.roomCount = 7;
+  const char *open[] = {"Wohnen l", "Wohnen r", "Küche", "Büro", "Korridor l", "Korridor r",
+                        "Balkon", "Schlafen", "DG ost", "DG west", "Haustüre", "Keller aussen"};
+  for (uint8_t i = 0; i < 12; i++) {
+    strncpy(a.openings[i].name, open[i], sizeof(a.openings[i].name) - 1);
+    a.openings[i].open = (i == 2 || i == 7) ? 1 : 0;
+  }
+  a.openingCount = 12;
+
+  memset(&b, 0, sizeof(b));
+  b.carKnown = true;
+  strcpy(b.carName, "Auto");
+  b.carPlugged = true;
+  b.carCharging = false;
+  b.carSoc = 40;
+  b.carTarget = 80;
+  b.carRangeKm = 182;
+  b.carKw = NAN;
+  strcpy(b.carPlan, "Plan 06:00 → 80 %");
+  strcpy(b.hpState, "Heizbetrieb");
+  b.hpElW = 1240;
+  b.hpHeatW = 4900;
+  b.hpCop = 3.9f;
+  b.dhw = 55.6f;
+  b.tOut = 2.3f;
+  b.tMean = 4.3f;
+  const float sp[] = {54.8f, 38.5f, 27.7f, 23.5f};
+  memcpy(b.storage, sp, sizeof(sp));
+  b.storageCount = 4;
+  strcpy(b.notes[0], "Abtauung");
+  b.noteCount = 1;
 }

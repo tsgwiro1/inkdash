@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- inkdash 2: Taster an D8 blättert durch drei Seiten. Seite 2 «Räume» mit
+  Temperatur und Feuchte und allen Fenstern und Türen, Seite 3 «Auto und
+  Heizung» mit Ladestand, Ladeplan, Wärmepumpe, Warmwasser, Aussen- und
+  Mitteltemperatur und den Speicherfühlern S1–S4. Nach 5 Minuten ohne Druck wieder Seite 1.
+  Punkte in der Kopfzeile zeigen die Seite. Die Nachricht trägt die Seiten
+  als `p2` und `p3`, der Blueprint hat dafür den Abschnitt «Weitere Seiten».
+- STATUS meldet die angezeigte Seite (`pg`).
+
+### Changed
+
+- Nachrichten bis 4 KB statt 2 KB (Firmware und Integration).
+- Die Vorschau (`tools/preview.sh`) zeichnet alle Seiten nebeneinander.
+
 ## [0.2.0] - 2027-01-01
 
 ### Added

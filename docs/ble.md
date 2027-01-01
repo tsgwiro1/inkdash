@@ -39,7 +39,7 @@ Firmware-Version.
 
 1. Verbinden. MTU aushandeln (das Gerät erlaubt 247).
 2. Die Nachricht in Stücken auf DATA schreiben, jedes mit seinem Offset.
-   Höchstens 2048 Byte im Ganzen.
+   Höchstens 4096 Byte im Ganzen (bis Firmware 0.2.0: 2048).
 3. CTRL `0x01` COMMIT schreiben: Länge (uint16) und CRC-32 (IEEE, uint32),
    beide little endian.
 4. STATUS lesen: `res` 0 heisst angenommen. Trennen.
@@ -57,7 +57,7 @@ dabei gefunden hat, steht beim nächsten Lesen in `parse`.
 ### STATUS
 
 ```json
-{"fw":"0.2.0","mv":4123,"soc":91,"res":0,"parse":0,"age":42}
+{"fw":"0.3.0","mv":4123,"soc":91,"res":0,"parse":0,"age":42,"pg":1}
 ```
 
 | Schlüssel | Inhalt |
@@ -67,6 +67,7 @@ dabei gefunden hat, steht beim nächsten Lesen in `parse`.
 | `res` | letztes COMMIT: 0 angenommen, 1 Länge falsch, 2 CRC falsch, 3 noch nichts empfangen |
 | `parse` | letzte angenommene Nachricht: 0 gezeichnet, 1 nicht lesbar (JSON kaputt oder falsche Version) |
 | `age` | Sekunden seit der letzten Nachricht mit neuem `ts` |
+| `pg` | angezeigte Seite, ab 1 (ab Firmware 0.3.0) |
 
 ## Firmware-Update
 

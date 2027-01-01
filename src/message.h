@@ -10,6 +10,7 @@
 #include <stdint.h>
 
 #include "dashboard.h"
+#include "pages.h"
 
 constexpr uint8_t MSG_VERSION = 1;
 
@@ -25,3 +26,9 @@ struct MsgCfg {
 // false. Liefert false, wenn das JSON kaputt ist oder die Version nicht passt;
 // d und cfg sind dann unbestimmt.
 bool messageParse(const char *json, size_t len, DashData &d, MsgCfg &cfg, uint32_t &ts);
+
+// Die weiteren Seiten «p2» und «p3» (nur inkdash 2). has2/has3 sagen, ob sie
+// in der Nachricht stehen. Die Kopfzeile (head) füllt der Aufrufer. Liefert
+// false, wenn das JSON kaputt ist.
+bool messageParsePages(const char *json, size_t len, Page2Data &p2, Page3Data &p3, bool &has2,
+                       bool &has3);
