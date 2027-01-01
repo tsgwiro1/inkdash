@@ -16,8 +16,14 @@ also steht alles Nötige im Advertising selbst, nicht in der Scan-Antwort:
 | Feld | Inhalt |
 |---|---|
 | Flags | LE General Discoverable |
-| Dienstdaten `0xFCD2` | BTHome v2, unverschlüsselt: Akku in %, Spannung in mV. Home Assistant legt dafür die Sensoren selbst an (Integration BTHome). |
+| Dienstdaten `0xFCD2` | BTHome v2, unverschlüsselt: Akku in % (`0x01`), Spannung in mV (`0x0C`), «wartet auf Daten» als generic boolean (`0x0F`, ab Firmware 0.3.0). Home Assistant legt dafür die Sensoren selbst an (Integration BTHome). |
 | Name | `inkdash-XXXX`, die letzten vier Stellen der Bluetooth-Adresse. Daran erkennt die Integration inkdash das Gerät. |
+
+«Wartet auf Daten» ist 1 vom Start bis zur ersten gezeichneten Nachricht,
+etwa nach einem Reset oder Akkuwechsel. Sieht die Integration inkdash das,
+schickt sie die zuletzt gesendete Nachricht noch einmal, höchstens einmal in
+der Minute. Kennt sie noch keine (HA eben gestartet), sendet der Blueprint
+beim nächsten Lauf, auch ohne Änderung.
 
 ## GATT
 

@@ -81,8 +81,9 @@ als Akkuträger mit Ladeteil; alles andere ist ausgelötet.
 | D5 | BUSY |
 
 - **Taster:** zwischen **D8** und GND, ohne weitere Bauteile. Die Firmware
-  nimmt den internen Pull-up und fragt den Pin alle 100 ms ab; ein kurzer
-  Druck blättert zur nächsten Seite.
+  nimmt den internen Pull-up und lässt sich über die Pin-Erkennung (SENSE,
+  PORT-Ereignis) wecken, das kostet im Ruhezustand nichts. Ein kurzer Druck
+  blättert zur nächsten Seite.
 
 Die Display-Versorgung gehört an **3V3**, nicht an den 5V-Pin: Ohne USB
 startet das Display dort nicht, BUSY wird nie fertig, und die Schaltung

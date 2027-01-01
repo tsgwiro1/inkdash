@@ -4,6 +4,10 @@ Der Blueprint baut die Nachricht (docs/datenformat.md) und ruft den Dienst
 inkdash.send auf. Die Integration schreibt sie über Bluetooth zum Gerät,
 auch über ESPHome-Proxys, aber nur, wenn sich am Inhalt etwas geändert hat
 oder das letzte Senden länger als die halbe Zeit von cfg.stale zurückliegt.
+
+Nach einem Neustart meldet das Gerät im Advertising «wartet auf Daten»
+(BTHome, generic boolean). Die Integration schickt dann die zuletzt gesendete
+Nachricht noch einmal, ohne auf den Blueprint zu warten.
 """
 
 from __future__ import annotations
@@ -30,6 +34,8 @@ from homeassistant.helpers.typing import ConfigType
 from .client import InkdashError, async_read_status, async_write_message
 from .const import (
     ATTR_DEVICE_ID,
+    BTHOME_UUID,
+    RESEND_MIN_S,
     ATTR_FORCE,
     ATTR_PAYLOAD,
     ATTR_URL,
@@ -68,6 +74,8 @@ class InkdashData:
 
     address: str
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    last_payload: bytes | None = None
+    last_resend: float = 0.0
     last_key: str | None = None
     last_sent: float = 0.0
     last_status: dict = field(default_factory=dict)
@@ -132,6 +140,7 @@ async def _async_send(hass: HomeAssistant, call: ServiceCall) -> None:
         except Exception as err:  # Bleak-Fehler sind nicht einheitlich
             raise HomeAssistantError(f"{entry.title}: Senden fehlgeschlagen: {err}") from err
     data.last_key = key
+    data.last_payload = payload
     data.last_sent = time.monotonic()
     data.changed()
     _LOGGER.debug("%s: gesendet, %s", entry.title, data.last_status)
@@ -189,6 +198,42 @@ async def _async_update_firmware(hass: HomeAssistant, call: ServiceCall) -> None
     await async_install_firmware(hass, entry, call.data[ATTR_URL])
 
 
+def _waiting(service_info: bluetooth.BluetoothServiceInfoBleak) -> bool:
+    """Steht im BTHome-Advertising «wartet auf Daten» (Objekt 0x0F = 1)?"""
+    raw = service_info.service_data.get(BTHOME_UUID)
+    if not raw or raw[0] & 0x01:  # verschlüsselt: nicht lesbar
+        return False
+    sizes = {0x00: 1, 0x01: 1, 0x0C: 2, 0x0F: 1}
+    i = 1
+    while i < len(raw):
+        obj = raw[i]
+        size = sizes.get(obj)
+        if size is None or i + 1 + size > len(raw):
+            return False
+        if obj == 0x0F:
+            return raw[i + 1] == 1
+        i += 1 + size
+    return False
+
+
+async def _async_resend(hass: HomeAssistant, entry: InkdashConfigEntry) -> None:
+    """Das Gerät hat neu gestartet: die letzte Nachricht noch einmal schicken."""
+    data: InkdashData = entry.runtime_data
+    payload = data.last_payload
+    async with data.lock:
+        device = bluetooth.async_ble_device_from_address(hass, data.address, connectable=True)
+        if device is None or payload is None:
+            return
+        try:
+            data.last_status = await async_write_message(device, payload)
+        except Exception as err:  # noqa: BLE001 – nächster Versuch beim nächsten Advertising
+            _LOGGER.debug("%s: erneutes Senden fehlgeschlagen: %s", entry.title, err)
+            return
+    data.last_sent = time.monotonic()
+    data.changed()
+    _LOGGER.info("%s: Gerät wartete auf Daten, letzte Nachricht erneut gesendet", entry.title)
+
+
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Dienst inkdash.send anmelden."""
 
@@ -216,6 +261,33 @@ async def async_setup_entry(hass: HomeAssistant, entry: InkdashConfigEntry) -> b
         model="inkdash 2",
     )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    data: InkdashData = entry.runtime_data
+
+    def on_advertisement(
+        service_info: bluetooth.BluetoothServiceInfoBleak, _change: bluetooth.BluetoothChange
+    ) -> None:
+        if not _waiting(service_info) or data.lock.locked():
+            return
+        now = time.monotonic()
+        if now - data.last_resend < RESEND_MIN_S:
+            return
+        data.last_resend = now
+        if data.last_payload is None:
+            # Noch nichts gesendet seit dem Start von HA: die Automation
+            # schickt beim nächsten Lauf, auch ohne Änderung
+            data.last_key = None
+            return
+        entry.async_create_background_task(hass, _async_resend(hass, entry), "inkdash resend")
+
+    entry.async_on_unload(
+        bluetooth.async_register_callback(
+            hass,
+            on_advertisement,
+            bluetooth.BluetoothCallbackMatcher(address=address),
+            bluetooth.BluetoothScanningMode.PASSIVE,
+        )
+    )
     return True
 
 

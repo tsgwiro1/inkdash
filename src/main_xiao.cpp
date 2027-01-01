@@ -40,7 +40,6 @@ constexpr uint32_t STALE_MAX_S = 36000;
 constexpr uint32_t TICK_MS = 60000;      // Akku und «veraltet» prüfen
 constexpr uint16_t ADV_INTERVAL = 3200;  // 0.625 ms Einheiten = 2 s
 constexpr int8_t TX_POWER_DBM = 8;
-constexpr uint32_t BUTTON_POLL_MS = 100;       // Taster abfragen
 constexpr uint32_t PAGE_RETURN_MS = 5 * 60000;  // zurück auf Seite 1
 
 // STATUS.res
@@ -101,11 +100,14 @@ uint8_t pageCount = 1;
 uint8_t pageIndex = 0;       // Stelle in pageOrder
 uint32_t pageSinceMs = 0;
 
-// Taster: ein FreeRTOS-Timer fragt ihn ab. Ein Pin-Interrupt (GPIOTE IN)
-// hielte den schnellen Takt an und kostete dauernd Strom.
-TimerHandle_t buttonTimer;
+// Taster: über das PORT-Ereignis des GPIO (SENSE), das den Chip ohne
+// laufenden Takt weckt. Das attachInterrupt des Cores nähme einen GPIOTE-IN-
+// Kanal, der dauernd Strom zieht; eine Abfrage alle 100 ms kostete 3.7 µA.
+// Dafür steht unten ein eigener GPIOTE_IRQHandler (der Core hat sonst einen).
 volatile bool buttonPressed = false;
-bool buttonWasDown = false;
+volatile TickType_t buttonLastTick = 0;
+constexpr TickType_t BUTTON_DEBOUNCE = pdMS_TO_TICKS(150);
+uint32_t buttonPin = 0;  // nRF-Pinnummer von D8
 
 float volt = 0;
 uint8_t soc = DASH_UNKNOWN;
@@ -182,15 +184,21 @@ void onCtrl(uint16_t, BLECharacteristic *, uint8_t *data, uint16_t len) {
   updateStatus();
 }
 
+bool advWaiting = true;  // was zuletzt im Advertising stand
+
 // BTHome v2 im Advertising: HA legt Akku und Spannung als Sensoren an.
 // Der Name steht im Advertising selbst, die Proxys hören passiv.
 void startAdvertising() {
   const uint16_t mv = static_cast<uint16_t>(volt * 1000.0f + 0.5f);
+  advWaiting = !showsDashboard;
   const uint8_t bthome[] = {
       0xD2, 0xFC,  // UUID 0xFCD2
       0x40,        // BTHome v2, unverschlüsselt
       0x01, static_cast<uint8_t>(soc == DASH_UNKNOWN ? 0 : soc),
       0x0C, static_cast<uint8_t>(mv & 0xFF), static_cast<uint8_t>(mv >> 8),
+      // «wartet auf Daten» (generic boolean): 1, bis die erste Nachricht
+      // gezeichnet ist. Die Integration schickt dann die letzte Nachricht.
+      0x0F, static_cast<uint8_t>(advWaiting ? 1 : 0),
   };
   Bluefruit.Advertising.stop();
   Bluefruit.Advertising.clearData();
@@ -204,6 +212,9 @@ void startAdvertising() {
   Bluefruit.Advertising.setFastTimeout(0);
   Bluefruit.Advertising.start(0);
 }
+
+// Nach dem Trennen das Advertising nachführen (z.B. «wartet» aus)
+void onDisconnect(uint16_t, uint8_t) { xSemaphoreGive(wake); }
 
 void measureBattery() {
   volt = batteryReadXiao(VBAT_FACTOR);
@@ -338,16 +349,43 @@ void pageReturn() {
   updateStatus();
 }
 
-void onButtonTimer(TimerHandle_t) {
-  const bool down = digitalRead(PIN_BUTTON) == LOW;
-  if (down && !buttonWasDown) {
-    buttonPressed = true;
-    xSemaphoreGive(wake);
-  }
-  buttonWasDown = down;
+// Auf die nächste Flanke warten: gedrückt (tief), dann losgelassen (hoch)
+void buttonArm() {
+  const bool down = nrf_gpio_pin_read(buttonPin) == 0;
+  nrf_gpio_cfg_sense_set(buttonPin, down ? NRF_GPIO_PIN_SENSE_HIGH : NRF_GPIO_PIN_SENSE_LOW);
+}
+
+void buttonBegin() {
+  buttonPin = g_ADigitalPinMap[PIN_BUTTON];
+  nrf_gpio_cfg_input(buttonPin, NRF_GPIO_PIN_PULLUP);
+  buttonArm();
+  NRF_GPIOTE->EVENTS_PORT = 0;
+  NRF_GPIOTE->INTENSET = GPIOTE_INTENSET_PORT_Msk;
+  NVIC_ClearPendingIRQ(GPIOTE_IRQn);
+  NVIC_SetPriority(GPIOTE_IRQn, 3);
+  NVIC_EnableIRQ(GPIOTE_IRQn);
 }
 
 }  // namespace
+
+extern "C" void GPIOTE_IRQHandler() {
+  if (NRF_GPIOTE->EVENTS_PORT) {
+    NRF_GPIOTE->EVENTS_PORT = 0;
+    (void)NRF_GPIOTE->EVENTS_PORT;  // Schreiben abwarten, sonst kommt der IRQ gleich wieder
+    const bool down = nrf_gpio_pin_read(buttonPin) == 0;
+    nrf_gpio_cfg_sense_set(buttonPin, down ? NRF_GPIO_PIN_SENSE_HIGH : NRF_GPIO_PIN_SENSE_LOW);
+    NRF_P1->LATCH = NRF_P1->LATCH;  // DETECT zurücksetzen
+    NRF_P0->LATCH = NRF_P0->LATCH;
+    const TickType_t now = xTaskGetTickCountFromISR();
+    if (down && now - buttonLastTick > BUTTON_DEBOUNCE) {
+      buttonLastTick = now;
+      buttonPressed = true;
+      BaseType_t woken = pdFALSE;
+      xSemaphoreGiveFromISR(wake, &woken);
+      portYIELD_FROM_ISR(woken);
+    }
+  }
+}
 
 void setup() {
   flashDeepPowerDown();
@@ -359,9 +397,7 @@ void setup() {
   if (volt > 0.5f && volt < BATTERY_EMPTY_V) batteryEmpty();
 
   wake = xSemaphoreCreateBinary();
-  pinMode(PIN_BUTTON, INPUT_PULLUP);
-  buttonTimer = xTimerCreate("btn", ms2tick(BUTTON_POLL_MS), pdTRUE, nullptr, onButtonTimer);
-  xTimerStart(buttonTimer, 0);
+  buttonBegin();
 
   Bluefruit.configPrphBandwidth(BANDWIDTH_MAX);  // MTU 247
   Bluefruit.begin();
@@ -371,6 +407,7 @@ void setup() {
   Bluefruit.getAddr(mac);
   snprintf(deviceName, sizeof(deviceName), "inkdash-%02X%02X", mac[1], mac[0]);
   Bluefruit.setName(deviceName);
+  Bluefruit.Periph.setDisconnectCallback(onDisconnect);
 
   bledfu.begin();
   bledis.setManufacturer("inkdash");
@@ -424,9 +461,9 @@ void loop() {
   measureBattery();
   if (volt > 0.5f && volt < BATTERY_EMPTY_V) batteryEmpty();
   const uint16_t mv = static_cast<uint16_t>(volt * 1000.0f + 0.5f);
-  if (soc != oldSoc || (mv > oldMv ? mv - oldMv : oldMv - mv) >= 10) {
-    if (Bluefruit.connected() == 0) startAdvertising();
-  }
+  const bool advStale = soc != oldSoc || (mv > oldMv ? mv - oldMv : oldMv - mv) >= 10 ||
+                        advWaiting == showsDashboard;
+  if (advStale && Bluefruit.connected() == 0) startAdvertising();
   refreshHeader();
   updateStatus();
 }

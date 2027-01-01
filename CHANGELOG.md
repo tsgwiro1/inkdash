@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Punkte in der Kopfzeile zeigen die Seite. Die Nachricht trägt die Seiten
   als `p2` und `p3`, der Blueprint hat dafür den Abschnitt «Weitere Seiten».
 - STATUS meldet die angezeigte Seite (`pg`).
+- Nach einem Neustart des Geräts kommen die Daten sofort statt erst nach bis
+  zu 15 Minuten: Das Gerät meldet im Advertising «wartet auf Daten», die
+  Integration schickt dann die letzte Nachricht noch einmal.
 
 ### Changed
 

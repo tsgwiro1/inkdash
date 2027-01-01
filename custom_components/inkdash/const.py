@@ -19,6 +19,11 @@ RES_TEXT = {
     4: "Gerät beschäftigt",
 }
 
+# BTHome im Advertising; Objekt 0x0F = «wartet auf Daten»
+BTHOME_UUID = "0000fcd2-0000-1000-8000-00805f9b34fb"
+# Frühestens so oft die letzte Nachricht erneut senden (Sekunden)
+RESEND_MIN_S = 60
+
 # Ohne cfg.stale in der Nachricht: so oft mindestens senden (Sekunden)
 HEARTBEAT_DEFAULT_S = 900
 
