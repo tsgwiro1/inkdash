@@ -105,8 +105,22 @@ uint32_t pageSinceMs = 0;
 // Kanal, der dauernd Strom zieht; eine Abfrage alle 100 ms kostete 3.7 µA.
 // Dafür steht unten ein eigener GPIOTE_IRQHandler (der Core hat sonst einen).
 volatile bool buttonPressed = false;
-volatile TickType_t buttonLastTick = 0;
+volatile TickType_t buttonLastTick = 0;     // letzter gezählter Druck
+volatile TickType_t buttonReleaseTick = 0;  // letzte Flanke nach oben
+volatile bool drawing = false;              // Display frischt gerade auf
+volatile TickType_t drawEndTick = 0;
+volatile uint16_t buttonEdges = 0;          // alle Flanken (STATUS «be»)
+volatile uint16_t buttonCount = 0;          // gezählte Drücke (STATUS «bp»)
+TimerHandle_t buttonConfirm;
 constexpr TickType_t BUTTON_DEBOUNCE = pdMS_TO_TICKS(150);
+// Ein Druck zählt nur, wenn der Taster vorher so lange offen war. Sonst
+// wird ein Prellen beim Loslassen zum zweiten Druck.
+constexpr TickType_t BUTTON_RELEASED_MIN = pdMS_TO_TICKS(50);
+// ... und wenn er nach so langer Zeit noch gedrückt ist: kurze Störungen,
+// etwa vom Display beim Auffrischen, fallen so weg
+constexpr uint32_t BUTTON_CONFIRM_MS = 30;
+// Während und kurz nach dem Auffrischen zählt kein Druck
+constexpr TickType_t BUTTON_AFTER_DRAW = pdMS_TO_TICKS(300);
 uint32_t buttonPin = 0;  // nRF-Pinnummer von D8
 
 float volt = 0;
@@ -126,11 +140,11 @@ uint32_t ageS() {
 }
 
 void updateStatus() {
-  char s[128];
+  char s[160];
   snprintf(s, sizeof(s),
-           "{\"fw\":\"%s\",\"mv\":%u,\"soc\":%u,\"res\":%u,\"parse\":%u,\"age\":%lu,\"pg\":%u}",
+           "{\"fw\":\"%s\",\"mv\":%u,\"soc\":%u,\"res\":%u,\"parse\":%u,\"age\":%lu,\"pg\":%u,\"be\":%u,\"bp\":%u}",
            FW_VERSION, (unsigned)(volt * 1000.0f + 0.5f), soc == DASH_UNKNOWN ? 0 : soc,
-           lastRes, lastParse, (unsigned long)ageS(), pageIndex + 1);
+           lastRes, lastParse, (unsigned long)ageS(), pageIndex + 1, buttonEdges, buttonCount);
   statusChr.write(s);
 }
 
@@ -268,9 +282,12 @@ View currentView() {
 }
 
 void drawCurrent(bool full, uint8_t mask = 0xFF) {
+  drawing = true;
   screenBegin(!everDrawn);
   screenDrawView(currentView(), full, regionHash, mask);
   screenEnd();
+  drawEndTick = xTaskGetTickCount();
+  drawing = false;
   everDrawn = true;
   showsDashboard = true;
   shownStale = page1.stale;
@@ -355,7 +372,18 @@ void buttonArm() {
   nrf_gpio_cfg_sense_set(buttonPin, down ? NRF_GPIO_PIN_SENSE_HIGH : NRF_GPIO_PIN_SENSE_LOW);
 }
 
+// 30 ms nach der Flanke: noch gedrückt? Dann zählt der Druck.
+void onButtonConfirm(TimerHandle_t) {
+  if (nrf_gpio_pin_read(buttonPin) != 0 || drawing) return;
+  buttonLastTick = xTaskGetTickCount();
+  buttonCount++;
+  buttonPressed = true;
+  xSemaphoreGive(wake);
+}
+
 void buttonBegin() {
+  buttonConfirm = xTimerCreate("btn", pdMS_TO_TICKS(BUTTON_CONFIRM_MS), pdFALSE, nullptr,
+                               onButtonConfirm);
   buttonPin = g_ADigitalPinMap[PIN_BUTTON];
   nrf_gpio_cfg_input(buttonPin, NRF_GPIO_PIN_PULLUP);
   buttonArm();
@@ -377,11 +405,14 @@ extern "C" void GPIOTE_IRQHandler() {
     NRF_P1->LATCH = NRF_P1->LATCH;  // DETECT zurücksetzen
     NRF_P0->LATCH = NRF_P0->LATCH;
     const TickType_t now = xTaskGetTickCountFromISR();
-    if (down && now - buttonLastTick > BUTTON_DEBOUNCE) {
-      buttonLastTick = now;
-      buttonPressed = true;
+    buttonEdges++;
+    if (!down) {
+      buttonReleaseTick = now;
+    } else if (!drawing && now - drawEndTick > BUTTON_AFTER_DRAW &&
+               now - buttonLastTick > BUTTON_DEBOUNCE &&
+               now - buttonReleaseTick > BUTTON_RELEASED_MIN) {
       BaseType_t woken = pdFALSE;
-      xSemaphoreGiveFromISR(wake, &woken);
+      xTimerStartFromISR(buttonConfirm, &woken);  // Druck erst nachprüfen
       portYIELD_FROM_ISR(woken);
     }
   }
@@ -428,7 +459,7 @@ void setup() {
   ctrlChr.begin();
   statusChr.setProperties(CHR_PROPS_READ);
   statusChr.setPermission(SECMODE_OPEN, SECMODE_NO_ACCESS);
-  statusChr.setMaxLen(128);
+  statusChr.setMaxLen(160);
   statusChr.begin();
   updateStatus();
 

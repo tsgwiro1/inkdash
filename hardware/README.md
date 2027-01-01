@@ -83,7 +83,9 @@ als Akkuträger mit Ladeteil; alles andere ist ausgelötet.
 - **Taster:** zwischen **D8** und GND, ohne weitere Bauteile. Die Firmware
   nimmt den internen Pull-up und lässt sich über die Pin-Erkennung (SENSE,
   PORT-Ereignis) wecken, das kostet im Ruhezustand nichts. Ein kurzer Druck
-  blättert zur nächsten Seite.
+  blättert zur nächsten Seite. Der verbaute Taster prellt (gemessen rund
+  fünf Flanken je Druck); die Firmware zählt einen Druck erst, wenn der Pin
+  nach 30 ms noch tief ist, und nicht während das Display auffrischt.
 
 Die Display-Versorgung gehört an **3V3**, nicht an den 5V-Pin: Ohne USB
 startet das Display dort nicht, BUSY wird nie fertig, und die Schaltung

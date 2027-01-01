@@ -63,7 +63,7 @@ dabei gefunden hat, steht beim nächsten Lesen in `parse`.
 ### STATUS
 
 ```json
-{"fw":"0.3.0","mv":4123,"soc":91,"res":0,"parse":0,"age":42,"pg":1}
+{"fw":"0.3.0","mv":4123,"soc":91,"res":0,"parse":0,"age":42,"pg":1,"be":72,"bp":15}
 ```
 
 | Schlüssel | Inhalt |
@@ -74,6 +74,7 @@ dabei gefunden hat, steht beim nächsten Lesen in `parse`.
 | `parse` | letzte angenommene Nachricht: 0 gezeichnet, 1 nicht lesbar (JSON kaputt oder falsche Version) |
 | `age` | Sekunden seit der letzten Nachricht mit neuem `ts` |
 | `pg` | angezeigte Seite, ab 1 (ab Firmware 0.3.0) |
+| `be`, `bp` | Taster seit dem Start: alle Flanken am Pin und gezählte Drücke. Viel mehr als zwei Flanken je Druck heisst: der Taster prellt, die Firmware filtert es (ab 0.3.0) |
 
 ## Firmware-Update
 
