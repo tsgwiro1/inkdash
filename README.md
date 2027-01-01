@@ -1,6 +1,6 @@
 # inkdash 🖼️🏠
 
-![Version](https://img.shields.io/badge/version-v0.2.0-blue.svg)
+![Version](https://img.shields.io/badge/version-v0.3.0-blue.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 ![Platform](https://img.shields.io/badge/platform-ESP8266%20%7C%20nRF52840-lightgrey.svg)
 ![HACS](https://img.shields.io/badge/HACS-Custom-orange.svg)
@@ -15,12 +15,13 @@ Zwei Varianten auf derselben Platine:
 |---|---|---|
 | Rechner | ESP-12F (ESP8266) | Seeed XIAO nRF52840 |
 | Weg von Home Assistant | WLAN, MQTT retained; das Gerät holt alle paar Minuten ab | Bluetooth, auch über ESPHome-Proxys; Home Assistant schreibt, wenn sich etwas ändert |
+| Seiten | eine | drei, ein Taster blättert: Dashboard, Räume, Auto und Heizung |
 | Strom | 44 µA im Schlaf, ~9 mAh am Tag (geschätzt) | 9 µA zwischen den Sendungen, unter 1 mAh am Tag (geschätzt) |
-| Stand | Version 0.1.0 | Version 0.2.0 |
+| Stand | Version 0.1.0 | Version 0.3.0 |
 
-> 🚧 **inkdash 2 in Erprobung.** Die Firmware läuft auf dem umgebauten
-> Gerät, die Integration für Home Assistant ist neu und wird jetzt getestet.
-> Firmware-Updates über die Bluetooth-Proxys folgen.
+> 🚧 **inkdash 2 in Erprobung.** Firmware, Integration für Home Assistant
+> und Firmware-Updates über die Bluetooth-Proxys laufen auf dem umgebauten
+> Gerät. Offen sind Langzeitwerte: Akkukurve und Empfang im Gehäuse.
 
 ![Vorschau mit Beispielwerten](docs/vorschau.png)
 

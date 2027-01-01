@@ -7,15 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01
+
 ### Added
 
 - inkdash 2: Taster an D8 blättert durch drei Seiten. Seite 2 «Räume» mit
   Temperatur und Feuchte und allen Fenstern und Türen, Seite 3 «Auto und
   Heizung» mit Ladestand, Ladeplan, Wärmepumpe, Warmwasser, Aussen- und
-  Mitteltemperatur und den Speicherfühlern S1–S4. Nach 5 Minuten ohne Druck wieder Seite 1.
-  Punkte in der Kopfzeile zeigen die Seite. Die Nachricht trägt die Seiten
-  als `p2` und `p3`, der Blueprint hat dafür den Abschnitt «Weitere Seiten».
-- STATUS meldet die angezeigte Seite (`pg`).
+  Mitteltemperatur und den Speicherfühlern S1–S4. Nach 5 Minuten ohne Druck
+  wieder Seite 1. Punkte in der Kopfzeile zeigen die Seite. Die Nachricht
+  trägt die Seiten als `p2` und `p3`, der Blueprint hat dafür den Abschnitt
+  «Weitere Seiten».
+- Der Taster weckt das Gerät über die Pin-Erkennung und kostet im
+  Ruhezustand keinen Strom (weiter 9 µA). Er ist entprellt: Ein Druck zählt,
+  wenn er nach 30 ms noch anliegt und das Display nicht gerade auffrischt.
+- STATUS meldet die angezeigte Seite (`pg`) und zählt Flanken und Drücke des
+  Tasters (`be`, `bp`).
 - Nach einem Neustart des Geräts kommen die Daten sofort statt erst nach bis
   zu 15 Minuten: Das Gerät meldet im Advertising «wartet auf Daten», die
   Integration schickt dann die letzte Nachricht noch einmal.
@@ -103,6 +110,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Vorschau auf dem Rechner (`tools/preview.sh`): dieselbe Zeichenroutine
   wie auf dem Gerät, Ausgabe als PNG.
 
-[Unreleased]: https://github.com/tsgwiro1/inkdash/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/tsgwiro1/inkdash/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/tsgwiro1/inkdash/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/tsgwiro1/inkdash/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/tsgwiro1/inkdash/releases/tag/v0.1.0
