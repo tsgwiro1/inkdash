@@ -126,7 +126,9 @@ void enterBootloader() {
   volatile uint8_t *peer = reinterpret_cast<volatile uint8_t *>(0x20007F80UL);
   for (int i = 0; i < 64; i++) peer[i] = 0;  // keine Gegenüber-Daten
   sd_power_gpregret_clr(0, 0xFF);
-  sd_power_gpregret_set(0, 0xB1);  // DFU OTA
+  // 0xA8 = OTA nach einem Reset. 0xB1 gilt nur für den Sprung ohne Reset:
+  // Damit nimmt der Bootloader an, der SoftDevice laufe schon, und wirbt nie.
+  sd_power_gpregret_set(0, 0xA8);
   NVIC_SystemReset();
 }
 
@@ -321,6 +323,12 @@ void loop() {
   xSemaphoreTake(wake, ms2tick(TICK_MS));
   if (bootloaderRequested) {
     delay(300);  // die Antwort auf den Schreibbefehl geht noch hinaus
+    // Der Bootloader kann nicht zeichnen: Die Meldung bleibt stehen, bis
+    // die neue Firmware läuft. Bleibt sie stehen, ist das Update nicht fertig.
+    screenBegin(!everDrawn);
+    screenMessage("Firmware-Update", "läuft über Bluetooth", "Fortschritt in Home Assistant",
+                  "bleibt das stehen: neu starten");
+    screenEnd();
     enterBootloader();
   }
   if (pending) handleMessage();

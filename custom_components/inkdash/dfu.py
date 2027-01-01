@@ -95,23 +95,31 @@ async def _enter_bootloader(device: BLEDevice) -> None:
         await client.disconnect()
 
 
+def _is_bootloader(info: bluetooth.BluetoothServiceInfoBleak, candidates: set[str]) -> bool:
+    if info.address.upper() not in candidates or not info.connectable:
+        return False
+    name = info.name or ""
+    _LOGGER.debug("%s: %r, Dienste %s", info.address, name, info.service_uuids)
+    return name.startswith("AdaDFU") or UUID_DFU_SERVICE in info.service_uuids
+
+
+def _visible_bootloader(hass: HomeAssistant, address: str) -> BLEDevice | None:
+    """Bootloader schon da, etwa nach einem abgebrochenen Versuch?"""
+    candidates = _bootloader_addresses(address)
+    for info in bluetooth.async_discovered_service_info(hass, connectable=True):
+        if _is_bootloader(info, candidates) and info.time > time.monotonic() - 10:
+            return info.device
+    return None
+
+
 async def _find_bootloader(hass: HomeAssistant, address: str, timeout: float) -> BLEDevice:
     candidates = _bootloader_addresses(address)
 
     def is_bootloader(info: bluetooth.BluetoothServiceInfoBleak) -> bool:
-        if info.address.upper() not in candidates or not info.connectable:
-            return False
-        name = info.name or ""
-        return (
-            name.startswith("AdaDFU")
-            or UUID_DFU_SERVICE in info.service_uuids
-            or not name.startswith("inkdash-")
-        )
+        return _is_bootloader(info, candidates)
 
-    # Schon sichtbar? (z.B. nach einem abgebrochenen Versuch)
-    for info in bluetooth.async_discovered_service_info(hass, connectable=True):
-        if is_bootloader(info) and info.time > time.monotonic() - 5:
-            return info.device
+    if (found := _visible_bootloader(hass, address)) is not None:
+        return found
     try:
         info = await bluetooth.async_process_advertisements(
             hass, is_bootloader, {"connectable": True}, bluetooth.BluetoothScanningMode.PASSIVE, timeout
@@ -128,13 +136,13 @@ async def async_dfu(
     progress: Callable[[int], None] | None = None,
 ) -> None:
     """Gerät in den Bootloader schicken und die Firmware übertragen."""
-    device = bluetooth.async_ble_device_from_address(hass, address, connectable=True)
-    if device is None:
-        raise DfuError("Gerät nicht in Reichweite")
-
-    _LOGGER.info("%s: in den Bootloader", address)
-    await _enter_bootloader(device)
-    boot = await _find_bootloader(hass, address, timeout=30)
+    if (boot := _visible_bootloader(hass, address)) is None:
+        device = bluetooth.async_ble_device_from_address(hass, address, connectable=True)
+        if device is None:
+            raise DfuError("Gerät nicht in Reichweite")
+        _LOGGER.info("%s: in den Bootloader", address)
+        await _enter_bootloader(device)
+        boot = await _find_bootloader(hass, address, timeout=30)
     _LOGGER.info("%s: Bootloader unter %s (%s)", address, boot.address, boot.name)
 
     last_err: Exception | None = None

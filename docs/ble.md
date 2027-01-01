@@ -75,7 +75,9 @@ dabei gefunden hat, steht beim nächsten Lesen in `parse`.
 1. CTRL `0x10`: Das Gerät startet in den Bootloader. Anders als über den
    DFU-Dienst merkt es sich kein Gegenüber, der Bootloader wirbt also
    ungerichtet (Name `AdaDFU`, eigene oder um eins höhere Adresse) und jeder
-   Proxy sieht ihn.
+   Proxy sieht ihn. Vorher zeichnet es «Firmware-Update»: Der Bootloader
+   kann nicht zeichnen, die Meldung bleibt stehen, bis die neue Firmware
+   läuft. Den Fortschritt zeigt Home Assistant an der Update-Entität.
 2. Mit dem Bootloader verbinden, Benachrichtigungen auf dem Control Point
    (`00001531-1212-efde-1523-785feabcd123`) einschalten.
 3. START (`01 04`) und die Grössen (SoftDevice, Bootloader, Anwendung, je

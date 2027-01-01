@@ -93,12 +93,10 @@ def _content_key(msg: dict) -> str:
 
 
 def _entry_for_device(hass: HomeAssistant, device_id: str) -> InkdashConfigEntry:
-    device = dr.async_get(hass).async_get(device_id)
-    if device:
-        for entry_id in device.config_entries:
-            entry = hass.config_entries.async_get_entry(entry_id)
-            if entry and entry.domain == DOMAIN and getattr(entry, "runtime_data", None):
-                return entry
+    registry = dr.async_get(hass)
+    for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+        if any(d.id == device_id for d in dr.async_entries_for_config_entry(registry, entry.entry_id)):
+            return entry
     raise ServiceValidationError(f"Kein eingerichtetes inkdash-Gerät mit der ID {device_id}")
 
 
